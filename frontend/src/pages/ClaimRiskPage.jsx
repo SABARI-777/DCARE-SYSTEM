@@ -112,14 +112,16 @@ export const ClaimRiskPage = () => {
             <span>Documents & OCR</span>
           </Link>
 
-          <button
-            onClick={handleReevaluate}
-            disabled={evaluating}
-            className="dcare-btn-secondary"
-          >
-            <Sparkles size={14} className={evaluating ? 'animate-spin text-amber-400' : 'text-amber-400'} />
-            <span>{evaluating ? 'Evaluating...' : 'Re-Calculate Risk'}</span>
-          </button>
+          {canReview && (
+            <button
+              onClick={handleReevaluate}
+              disabled={evaluating}
+              className="dcare-btn-secondary"
+            >
+              <Sparkles size={14} className={evaluating ? 'animate-spin text-amber-400' : 'text-amber-400'} />
+              <span>{evaluating ? 'Evaluating...' : 'Re-Calculate Risk'}</span>
+            </button>
+          )}
 
           {canReview && (
             <button

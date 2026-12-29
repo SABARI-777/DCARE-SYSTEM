@@ -228,16 +228,15 @@ export const ClaimDocumentsPage = () => {
                       {new Date(d.createdAt).toLocaleDateString()}
                     </td>
                     <td>
-                      <a
-                        href={api.getDocumentDownloadUrl(d.id)}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                      <button
+                        type="button"
+                        onClick={() => api.openDocument(d.id).catch((err) => alert(err.message))}
                         className="inline-flex items-center gap-1 px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs transition"
-                        title="Open document"
+                        title="Open document securely"
                       >
                         <ExternalLink size={12} />
                         <span>View</span>
-                      </a>
+                      </button>
                     </td>
                   </tr>
                 ))
@@ -314,16 +313,20 @@ export const ClaimDocumentsPage = () => {
                       </span>
                     </td>
                     <td>
-                      <button
-                        onClick={() => {
-                          setEditingField(f);
-                          setCorrectedValue(f.normalizedValue);
-                        }}
-                        className="p-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 transition"
-                        title="Correct Field Value"
-                      >
-                        <Edit2 size={13} />
-                      </button>
+                      {canReview ? (
+                        <button
+                          onClick={() => {
+                            setEditingField(f);
+                            setCorrectedValue(f.normalizedValue);
+                          }}
+                          className="p-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 transition"
+                          title="Correct Field Value"
+                        >
+                          <Edit2 size={13} />
+                        </button>
+                      ) : (
+                        <span className="text-[11px] text-slate-500">Read-only</span>
+                      )}
                     </td>
                   </tr>
                   );

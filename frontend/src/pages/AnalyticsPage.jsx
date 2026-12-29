@@ -11,7 +11,7 @@ import {
   Title
 } from 'chart.js';
 import { Doughnut, Bar } from 'react-chartjs-2';
-import { BarChart3, TrendingUp, ShieldCheck, Activity, Award } from 'lucide-react';
+import { BarChart3, Award } from 'lucide-react';
 
 ChartJS.register(ArcElement, Tooltip, Legend, CategoryScale, LinearScale, BarElement, Title);
 
@@ -35,10 +35,19 @@ export const AnalyticsPage = () => {
     }
   };
 
-  const riskDist = analytics?.riskLevelDistribution || { LOW: 10, MEDIUM: 5, HIGH: 3, CRITICAL: 1 };
+  const riskDist = analytics?.riskLevelDistribution || { LOW: 0, MEDIUM: 0, HIGH: 0, CRITICAL: 0 };
   const statusDist = analytics?.statusDistribution || {};
   const metrics = analytics?.modelMetrics || {};
-  const xgbMetrics = metrics.xgboost || { accuracy: 0.94, precision: 0.92, recall: 0.90, f1: 0.91, roc_auc: 0.96 };
+  const datasetSummary = metrics.dataset_summary || {};
+  const xgbMetrics = metrics.xgboost || { accuracy: 0, precision: 0, recall: 0, f1: 0, roc_auc: 0 };
+
+  const modelRows = [
+    { key: 'logistic_regression', label: 'Logistic Regression (Baseline)', role: 'Linear Scaled Baseline' },
+    { key: 'svm_rbf', label: 'Support Vector Machine (RBF)', role: 'Non-Linear Kernel Baseline' },
+    { key: 'random_forest', label: 'Random Forest Ensemble (30% Weight)', role: 'Bagged Tree Ensemble' },
+    { key: 'xgboost', label: 'XGBoost Classifier (70% Primary)', role: 'Gradient Boosted + TreeSHAP' },
+    { key: 'isolation_forest', label: 'Isolation Forest (Anomaly Signal)', role: 'Unsupervised Outlier Detector' }
+  ].filter((m) => metrics[m.key]);
 
   const riskChartData = {
     labels: ['Low Risk', 'Medium Risk', 'High Risk', 'Critical Risk'],
@@ -52,7 +61,7 @@ export const AnalyticsPage = () => {
   };
 
   const statusChartData = {
-    labels: Object.keys(statusDist).map(s => s.replace('_', ' ')),
+    labels: Object.keys(statusDist).map((s) => s.replace(/_/g, ' ')),
     datasets: [
       {
         label: 'Claim Count',
@@ -71,7 +80,7 @@ export const AnalyticsPage = () => {
           Analytics & ML Performance Dashboard
         </h1>
         <p className="text-xs text-slate-400 mt-1">
-          System-wide risk aggregation, claim volumes, and verified machine learning evaluation metrics.
+          System-wide risk aggregation (Redis-cached), claim volumes, and verified multi-model ML benchmarks.
         </p>
       </div>
 
@@ -82,7 +91,7 @@ export const AnalyticsPage = () => {
           <div className="text-2xl font-extrabold text-white font-heading mt-1">
             ${Number(analytics?.totalClaimedVolume || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
           </div>
-          <div className="text-[11px] text-slate-500 mt-1">Across all active claims</div>
+          <div className="text-[11px] text-slate-500 mt-1">Across {analytics?.totalClaims || 0} active claims</div>
         </div>
 
         <div className="dcare-card">
@@ -96,23 +105,26 @@ export const AnalyticsPage = () => {
         <div className="dcare-card">
           <div className="text-xs font-semibold text-slate-400">XGBoost ROC-AUC</div>
           <div className="text-2xl font-extrabold text-blue-400 font-heading mt-1">
-            {(xgbMetrics.roc_auc || 0.96).toFixed(4)}
+            {Number(xgbMetrics.roc_auc || 0).toFixed(4)}
           </div>
-          <div className="text-[11px] text-emerald-400 font-semibold mt-1">Supervised Discriminator</div>
+          <div className="text-[11px] text-emerald-400 font-semibold mt-1">
+            5-Fold CV AUC: {Number(xgbMetrics.cv_roc_auc_mean || xgbMetrics.roc_auc || 0).toFixed(4)}
+          </div>
         </div>
 
         <div className="dcare-card">
-          <div className="text-xs font-semibold text-slate-400">Model F1-Score</div>
+          <div className="text-xs font-semibold text-slate-400">XGBoost F1-Score</div>
           <div className="text-2xl font-extrabold text-emerald-400 font-heading mt-1">
-            {(xgbMetrics.f1 || 0.91).toFixed(4)}
+            {Number(xgbMetrics.f1 || 0).toFixed(4)}
           </div>
-          <div className="text-[11px] text-slate-500 mt-1">Harmonic Precision/Recall</div>
+          <div className="text-[11px] text-slate-500 mt-1">
+            {datasetSummary.test_samples || 1200} held-out test claims
+          </div>
         </div>
       </div>
 
       {/* Charts Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Risk Distribution Chart */}
         <div className="dcare-card p-6">
           <h3 className="font-heading font-semibold text-base text-white mb-4">
             Risk Tier Distribution
@@ -129,7 +141,6 @@ export const AnalyticsPage = () => {
           </div>
         </div>
 
-        {/* Status Breakdown Chart */}
         <div className="dcare-card p-6">
           <h3 className="font-heading font-semibold text-base text-white mb-4">
             Claim Status Breakdown
@@ -153,51 +164,53 @@ export const AnalyticsPage = () => {
         </div>
       </div>
 
-      {/* Model Benchmark Card */}
+      {/* Verified Multi-Model Benchmark Table */}
       <div className="dcare-card p-6">
         <h3 className="font-heading font-semibold text-base text-white mb-2 flex items-center gap-2">
           <Award size={18} className="text-amber-400" />
-          Trained Machine Learning Benchmark Evaluation
+          Verified Machine Learning Benchmark Evaluation ({datasetSummary.total_samples || 6000} Claims, {datasetSummary.cv_folds || 5}-Fold CV)
         </h3>
         <p className="text-xs text-slate-400 mb-4">
-          Models trained on controlled synthetic insurance claims benchmark dataset with 6,000 evaluated records.
+          {datasetSummary.dataset_note || 'Controlled synthetic motor insurance benchmark with overlapping class distributions.'}
         </p>
 
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center">
-          <div className="bg-slate-900 p-3 rounded-lg border border-slate-800">
-            <div className="text-xs text-slate-400">Accuracy</div>
-            <div className="text-lg font-bold text-slate-100 font-mono mt-0.5">
-              {(xgbMetrics.accuracy * 100).toFixed(1)}%
-            </div>
-          </div>
-
-          <div className="bg-slate-900 p-3 rounded-lg border border-slate-800">
-            <div className="text-xs text-slate-400">Precision</div>
-            <div className="text-lg font-bold text-slate-100 font-mono mt-0.5">
-              {(xgbMetrics.precision * 100).toFixed(1)}%
-            </div>
-          </div>
-
-          <div className="bg-slate-900 p-3 rounded-lg border border-slate-800">
-            <div className="text-xs text-slate-400">Recall</div>
-            <div className="text-lg font-bold text-slate-100 font-mono mt-0.5">
-              {(xgbMetrics.recall * 100).toFixed(1)}%
-            </div>
-          </div>
-
-          <div className="bg-slate-900 p-3 rounded-lg border border-slate-800">
-            <div className="text-xs text-slate-400">F1 Score</div>
-            <div className="text-lg font-bold text-slate-100 font-mono mt-0.5">
-              {xgbMetrics.f1.toFixed(4)}
-            </div>
-          </div>
-
-          <div className="bg-slate-900 p-3 rounded-lg border border-slate-800">
-            <div className="text-xs text-slate-400">ROC-AUC</div>
-            <div className="text-lg font-bold text-blue-400 font-mono mt-0.5">
-              {xgbMetrics.roc_auc.toFixed(4)}
-            </div>
-          </div>
+        <div className="overflow-x-auto">
+          <table className="dcare-table">
+            <thead>
+              <tr>
+                <th>Model Architecture</th>
+                <th>Role in DCARE</th>
+                <th>Accuracy</th>
+                <th>Precision</th>
+                <th>Recall</th>
+                <th>F1-Score</th>
+                <th>Test ROC-AUC</th>
+                <th>5-Fold CV AUC</th>
+              </tr>
+            </thead>
+            <tbody>
+              {modelRows.map((row) => {
+                const m = metrics[row.key];
+                const isPrimary = row.key === 'xgboost' || row.key === 'random_forest';
+                return (
+                  <tr key={row.key}>
+                    <td className={`font-semibold ${isPrimary ? 'text-blue-300' : 'text-slate-200'}`}>
+                      {row.label}
+                    </td>
+                    <td className="text-xs text-slate-400">{row.role}</td>
+                    <td className="font-mono text-xs text-slate-200">{(Number(m.accuracy || 0) * 100).toFixed(2)}%</td>
+                    <td className="font-mono text-xs text-slate-200">{(Number(m.precision || 0) * 100).toFixed(2)}%</td>
+                    <td className="font-mono text-xs text-slate-200">{(Number(m.recall || 0) * 100).toFixed(2)}%</td>
+                    <td className="font-mono text-xs font-bold text-emerald-400">{Number(m.f1 || 0).toFixed(4)}</td>
+                    <td className="font-mono text-xs font-bold text-blue-400">{Number(m.roc_auc || 0).toFixed(4)}</td>
+                    <td className="font-mono text-xs text-slate-300">
+                      {m.cv_roc_auc_mean ? Number(m.cv_roc_auc_mean).toFixed(4) : '—'}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
       </div>
     </div>

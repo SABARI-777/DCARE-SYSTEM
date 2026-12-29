@@ -51,7 +51,12 @@ export const AuthProvider = ({ children }) => {
     return res;
   };
 
-  const logout = () => {
+  const logout = async () => {
+    try {
+      await api.logout();
+    } catch (_) {
+      // Proceed with local cleanup even if server is unreachable
+    }
     localStorage.removeItem('dcare_token');
     localStorage.removeItem('dcare_user');
     setUser(null);

@@ -17,7 +17,9 @@ import { AnalyticsPage } from './pages/AnalyticsPage';
 import { AuditLogsPage } from './pages/AuditLogsPage';
 import { AdminPage } from './pages/AdminPage';
 
-const ProtectedLayout = ({ children, requiredRole = null }) => {
+const STAFF_ROLES = ['ROLE_CLAIM_OFFICER', 'ROLE_FRAUD_INVESTIGATOR', 'ROLE_ADMIN'];
+
+const ProtectedLayout = ({ children, requiredRole = null, allowedRoles = null }) => {
   const { user, loading } = useAuth();
 
   if (loading) {
@@ -33,6 +35,10 @@ const ProtectedLayout = ({ children, requiredRole = null }) => {
   }
 
   if (requiredRole && user.role !== requiredRole && user.role !== 'ROLE_ADMIN') {
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  if (allowedRoles && !allowedRoles.includes(user.role)) {
     return <Navigate to="/dashboard" replace />;
   }
 
@@ -113,7 +119,7 @@ export default function App() {
           <Route
             path="/investigations"
             element={
-              <ProtectedLayout>
+              <ProtectedLayout allowedRoles={STAFF_ROLES}>
                 <InvestigationsPage />
               </ProtectedLayout>
             }
@@ -122,7 +128,7 @@ export default function App() {
           <Route
             path="/analytics"
             element={
-              <ProtectedLayout>
+              <ProtectedLayout allowedRoles={STAFF_ROLES}>
                 <AnalyticsPage />
               </ProtectedLayout>
             }
@@ -131,7 +137,7 @@ export default function App() {
           <Route
             path="/audit-logs"
             element={
-              <ProtectedLayout>
+              <ProtectedLayout allowedRoles={STAFF_ROLES}>
                 <AuditLogsPage />
               </ProtectedLayout>
             }

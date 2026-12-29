@@ -45,6 +45,13 @@ export const api = {
     });
     return handleResponse(res);
   },
+  logout: async () => {
+    const res = await fetch(`${BASE_URL}/auth/logout`, {
+      method: 'POST',
+      headers: getHeaders(),
+    });
+    return res.ok;
+  },
 
   // Policies
   getPolicies: async () => {
@@ -133,6 +140,18 @@ export const api = {
     return handleResponse(res);
   },
   getDocumentDownloadUrl: (docId) => `${BASE_URL}/documents/download/${docId}`,
+  openDocument: async (docId) => {
+    const res = await fetch(`${BASE_URL}/documents/download/${docId}`, {
+      headers: getHeaders(true),
+    });
+    if (!res.ok) {
+      throw new Error(`Failed to open document (status ${res.status})`);
+    }
+    const blob = await res.blob();
+    const url = window.URL.createObjectURL(blob);
+    window.open(url, '_blank', 'noopener,noreferrer');
+    setTimeout(() => window.URL.revokeObjectURL(url), 60000);
+  },
 
   // Reviews
   submitReview: async (claimId, decision, notes) => {

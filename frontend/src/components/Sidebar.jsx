@@ -52,10 +52,12 @@ export const Sidebar = () => {
               </NavLink>
             )}
 
-            <NavLink to="/analytics" className={navItemClass}>
-              <BarChart3 size={16} />
-              <span>Analytics & Metrics</span>
-            </NavLink>
+            {canReview && (
+              <NavLink to="/analytics" className={navItemClass}>
+                <BarChart3 size={16} />
+                <span>Analytics & Metrics</span>
+              </NavLink>
+            )}
 
             {canReview && (
               <NavLink to="/audit-logs" className={navItemClass}>

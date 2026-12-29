@@ -107,14 +107,16 @@ export const ClaimDetailPage = () => {
             <span>Risk Hub</span>
           </Link>
 
-          <button
-            onClick={handleRunEvaluation}
-            disabled={evaluating}
-            className="dcare-btn-primary"
-          >
-            <Sparkles size={14} className={evaluating ? 'animate-spin' : ''} />
-            <span>{evaluating ? 'Analyzing AI...' : 'Run Risk Assessment'}</span>
-          </button>
+          {canReview && (
+            <button
+              onClick={handleRunEvaluation}
+              disabled={evaluating}
+              className="dcare-btn-primary"
+            >
+              <Sparkles size={14} className={evaluating ? 'animate-spin' : ''} />
+              <span>{evaluating ? 'Analyzing AI...' : 'Run Risk Assessment'}</span>
+            </button>
+          )}
         </div>
       </div>
 
