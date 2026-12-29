@@ -2,7 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
 import { StatusBadge } from '../components/StatusBadge';
+import { SkeletonRiskHub, AiProcessingOverlay } from '../components/LoadingStates';
 import {
   FileText,
   ShieldAlert,
@@ -21,6 +23,7 @@ export const ClaimDetailPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { canReview } = useAuth();
+  const toast = useToast();
 
   const [claim, setClaim] = useState(null);
   const [documents, setDocuments] = useState([]);
@@ -53,22 +56,19 @@ export const ClaimDetailPage = () => {
   const handleRunEvaluation = async () => {
     setEvaluating(true);
     try {
-      await api.evaluateClaimRisk(id);
+      const res = await api.evaluateClaimRisk(id);
       await loadClaimDetails();
+      toast.success(`AI risk score ready: ${res.assessment?.overallRiskScore}/100 (${res.assessment?.riskLevel})`);
       navigate(`/claims/${id}/risk`);
     } catch (err) {
-      alert('Risk evaluation failed: ' + err.message);
+      toast.error('Risk evaluation failed: ' + err.message);
     } finally {
       setEvaluating(false);
     }
   };
 
   if (loading) {
-    return (
-      <div className="page-wrapper text-center py-20 text-slate-400">
-        Loading claim profile and risk metadata...
-      </div>
-    );
+    return <SkeletonRiskHub />;
   }
 
   if (!claim) {
@@ -81,6 +81,7 @@ export const ClaimDetailPage = () => {
 
   return (
     <div className="page-wrapper space-y-6">
+      <AiProcessingOverlay visible={evaluating} title="Evaluating Cross-Document Consistency & ML Risk" />
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-800">
         <div>

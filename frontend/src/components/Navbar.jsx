@@ -1,9 +1,12 @@
 import React from 'react';
 import { useAuth } from '../context/AuthContext';
-import { Shield, User, LogOut } from 'lucide-react';
+import { useToast } from '../context/ToastContext';
+import { ThemeSwitcher } from './ThemeSwitcher';
+import { Shield, LogOut, Menu } from 'lucide-react';
 
-export const Navbar = () => {
+export const Navbar = ({ onToggleMenu }) => {
   const { user, logout } = useAuth();
+  const toast = useToast();
 
   const getRoleBadge = (role) => {
     switch (role) {
@@ -20,46 +23,81 @@ export const Navbar = () => {
 
   const badge = getRoleBadge(user?.role);
 
+  const handleLogout = async () => {
+    await logout();
+    toast.info('Session signed out and JWT revoked.');
+  };
+
   return (
-    <header className="bg-slate-900/90 backdrop-blur-md border-b border-slate-800 px-6 py-3.5 flex items-center justify-between sticky top-0 z-30 shadow-md">
-      <div className="flex items-center gap-3.5">
-        <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center shadow-lg shadow-blue-500/25">
-          <Shield size={20} className="text-white" />
+    <header className="dcare-navbar px-4 sm:px-6 py-3 flex items-center justify-between sticky top-0 z-30">
+      <div className="flex items-center gap-3">
+        <button
+          type="button"
+          onClick={onToggleMenu}
+          className="lg:hidden p-2 rounded-xl border transition"
+          style={{ borderColor: 'var(--border-card)', color: 'var(--text-primary)' }}
+          aria-label="Toggle navigation"
+        >
+          <Menu size={18} />
+        </button>
+
+        <div className="w-9 h-9 rounded-xl dcare-brand-badge flex items-center justify-center shrink-0">
+          <Shield size={19} className="text-white preserve-white" />
         </div>
         <div>
-          <div className="font-heading font-bold text-lg text-white tracking-tight flex items-center gap-2">
+          <div className="font-heading font-bold text-lg tracking-tight flex items-center gap-2" style={{ color: 'var(--text-primary)' }}>
             DCARE
-            <span className="text-[10px] px-2 py-0.5 rounded-full font-mono font-bold bg-blue-950 text-blue-400 border border-blue-800/40">
-              Enterprise Suite
+            <span
+              className="text-[10px] px-2 py-0.5 rounded-full font-mono font-bold"
+              style={{
+                backgroundColor: 'var(--accent-soft)',
+                color: 'var(--accent-text)',
+                border: '1px solid var(--accent-border)'
+              }}
+            >
+              Enterprise AI
             </span>
           </div>
-          <div className="text-[11px] text-slate-400 hidden sm:block">
+          <div className="text-[11px] hidden sm:block" style={{ color: 'var(--text-secondary)' }}>
             Document-Centric Automated Risk Evaluation Platform
           </div>
         </div>
       </div>
 
-      <div className="flex items-center gap-4">
-        {/* User Identity Info */}
-        <div className="flex items-center gap-3">
-          <div className="hidden sm:block text-right">
-            <div className="text-xs font-bold text-slate-100 flex items-center justify-end gap-2">
+      <div className="flex items-center gap-2.5 sm:gap-3.5">
+        <ThemeSwitcher />
+
+        <div className="h-6 w-px hidden sm:block" style={{ backgroundColor: 'var(--border-subtle)' }} />
+
+        <div className="flex items-center gap-2.5">
+          <div className="hidden md:block text-right">
+            <div className="text-xs font-bold flex items-center justify-end gap-2" style={{ color: 'var(--text-primary)' }}>
               <span>{user?.fullName}</span>
               <span className={`text-[10px] px-2 py-0.5 rounded-full font-semibold border ${badge.bg}`}>
                 {badge.label}
               </span>
             </div>
-            <div className="text-[11px] text-slate-400 font-mono mt-0.5">{user?.email}</div>
+            <div className="text-[11px] font-mono mt-0.5" style={{ color: 'var(--text-muted)' }}>
+              {user?.email}
+            </div>
           </div>
 
-          <div className="w-8 h-8 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-300 font-bold text-xs">
+          <div
+            className="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs border"
+            style={{
+              backgroundColor: 'var(--accent-soft)',
+              borderColor: 'var(--accent-border)',
+              color: 'var(--accent-text)'
+            }}
+          >
             {user?.fullName?.charAt(0) || 'U'}
           </div>
 
           <button
-            onClick={logout}
+            type="button"
+            onClick={handleLogout}
             title="Sign Out"
-            className="p-2 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-950/30 transition border border-transparent hover:border-red-900/40"
+            className="p-2 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition border border-transparent hover:border-rose-500/30"
           >
             <LogOut size={16} />
           </button>

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../api/client';
 import { StatusBadge } from '../components/StatusBadge';
+import { AnimatedCounter, SkeletonDashboard } from '../components/LoadingStates';
 import {
   FileText,
   AlertTriangle,
@@ -75,10 +76,14 @@ export const DashboardPage = () => {
     }
   };
 
+  if (loading) {
+    return <SkeletonDashboard />;
+  }
+
   return (
     <div className="page-wrapper space-y-6">
       {/* Welcome Banner */}
-      <div className="bg-gradient-to-r from-blue-900/30 via-slate-900 to-indigo-900/20 border border-slate-800 rounded-2xl p-6 relative overflow-hidden">
+      <div className="dcare-hero-banner">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 relative z-10">
           <div>
             <div className="flex items-center gap-2 mb-1">
@@ -141,49 +146,49 @@ export const DashboardPage = () => {
 
       {/* Metrics Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="dcare-card flex items-center gap-4">
+        <div className="dcare-card-lift animate-stagger-1 flex items-center gap-4">
           <div className="w-12 h-12 rounded-xl bg-blue-600/10 border border-blue-500/20 flex items-center justify-center text-blue-400 shrink-0">
             <FileText size={22} />
           </div>
           <div>
             <div className="text-2xl font-extrabold text-white font-heading">
-              {claims.length}
+              <AnimatedCounter value={claims.length} />
             </div>
             <div className="text-xs font-semibold text-slate-400">Total Claims Ingested</div>
           </div>
         </div>
 
-        <div className="dcare-card flex items-center gap-4">
+        <div className="dcare-card-lift animate-stagger-2 flex items-center gap-4">
           <div className="w-12 h-12 rounded-xl bg-amber-600/10 border border-amber-500/20 flex items-center justify-center text-amber-400 shrink-0">
             <Clock size={22} />
           </div>
           <div>
             <div className="text-2xl font-extrabold text-white font-heading">
-              {pendingReview.length}
+              <AnimatedCounter value={pendingReview.length} />
             </div>
             <div className="text-xs font-semibold text-slate-400">Under Review / Triage</div>
           </div>
         </div>
 
-        <div className="dcare-card flex items-center gap-4">
+        <div className="dcare-card-lift animate-stagger-3 flex items-center gap-4">
           <div className="w-12 h-12 rounded-xl bg-red-600/10 border border-red-500/20 flex items-center justify-center text-red-400 shrink-0">
             <AlertTriangle size={22} />
           </div>
           <div>
             <div className="text-2xl font-extrabold text-white font-heading">
-              {highRiskClaims.length}
+              <AnimatedCounter value={highRiskClaims.length} />
             </div>
             <div className="text-xs font-semibold text-slate-400">High Risk & Flagged</div>
           </div>
         </div>
 
-        <div className="dcare-card flex items-center gap-4">
+        <div className="dcare-card-lift animate-stagger-4 flex items-center gap-4">
           <div className="w-12 h-12 rounded-xl bg-emerald-600/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 shrink-0">
             <ShieldCheck size={22} />
           </div>
           <div>
             <div className="text-2xl font-extrabold text-white font-heading">
-              {approvedClaims.length}
+              <AnimatedCounter value={approvedClaims.length} />
             </div>
             <div className="text-xs font-semibold text-slate-400">Approved & Settled</div>
           </div>

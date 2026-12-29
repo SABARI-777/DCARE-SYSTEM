@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { api } from '../api/client';
 import { useNavigate } from 'react-router-dom';
+import { useToast } from '../context/ToastContext';
 import { Shield, ArrowRight, FileText, CheckCircle2, AlertCircle, Info, UploadCloud } from 'lucide-react';
 
 export const ClaimCreatePage = () => {
   const navigate = useNavigate();
+  const toast = useToast();
 
   const [formData, setFormData] = useState({
     policyNumber: '',
@@ -53,9 +55,11 @@ export const ClaimCreatePage = () => {
         claimedAmount: parseFloat(formData.claimedAmount)
       };
       const created = await api.createClaim(payload);
+      toast.success(`Claim #${created.claimNumber} registered! Upload supporting documents next.`);
       navigate(`/claims/${created.id}/documents`);
     } catch (err) {
       setError(err.message || 'Failed to register claim.');
+      toast.error(err.message || 'Failed to register claim.');
     } finally {
       setLoading(false);
     }

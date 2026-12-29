@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
+import { AiProcessingOverlay, SkeletonTable } from '../components/LoadingStates';
 import {
   Upload,
   FileText,
@@ -17,6 +19,7 @@ import {
 export const ClaimDocumentsPage = () => {
   const { id } = useParams();
   const { canReview } = useAuth();
+  const toast = useToast();
 
   const [claim, setClaim] = useState(null);
   const [documents, setDocuments] = useState([]);
@@ -66,8 +69,10 @@ export const ClaimDocumentsPage = () => {
       await api.uploadDocument(id, docType, selectedFile);
       setSelectedFile(null);
       await loadAll();
+      toast.success('Document uploaded, hashed (SHA-256), and OCR entities extracted.');
     } catch (err) {
       setUploadError(err.message || 'File upload failed.');
+      toast.error(err.message || 'File upload failed.');
     } finally {
       setUploading(false);
     }
@@ -83,8 +88,9 @@ export const ClaimDocumentsPage = () => {
       setEditingField(null);
       setCorrectedValue('');
       await loadAll();
+      toast.success('Field corrected and recorded with MANUAL_CORRECTION provenance.');
     } catch (err) {
-      alert('Correction failed: ' + err.message);
+      toast.error('Correction failed: ' + err.message);
     } finally {
       setCorrecting(false);
     }
@@ -92,6 +98,7 @@ export const ClaimDocumentsPage = () => {
 
   return (
     <div className="page-wrapper space-y-6">
+      <AiProcessingOverlay visible={uploading} title="Running OCR Extraction & SHA-256 Hashing" />
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-800">
         <div>
@@ -230,7 +237,7 @@ export const ClaimDocumentsPage = () => {
                     <td>
                       <button
                         type="button"
-                        onClick={() => api.openDocument(d.id).catch((err) => alert(err.message))}
+                        onClick={() => api.openDocument(d.id).catch((err) => toast.error(err.message))}
                         className="inline-flex items-center gap-1 px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs transition"
                         title="Open document securely"
                       >

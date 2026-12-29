@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { api } from '../api/client';
+import { SkeletonTable } from '../components/LoadingStates';
 import { ScrollText, Search, RefreshCw, Clock } from 'lucide-react';
 
 export const AuditLogsPage = () => {
@@ -86,6 +87,9 @@ export const AuditLogsPage = () => {
       </div>
 
       <div className="dcare-card overflow-hidden">
+        {loading ? (
+          <SkeletonTable rows={7} />
+        ) : (
         <div className="overflow-x-auto">
           <table className="dcare-table">
             <thead>
@@ -130,6 +134,7 @@ export const AuditLogsPage = () => {
             </tbody>
           </table>
         </div>
+        )}
       </div>
     </div>
   );

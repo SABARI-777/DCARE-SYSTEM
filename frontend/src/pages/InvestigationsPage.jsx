@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { api } from '../api/client';
 import { Link } from 'react-router-dom';
 import { StatusBadge } from '../components/StatusBadge';
+import { SkeletonTable } from '../components/LoadingStates';
+import { useToast } from '../context/ToastContext';
 import {
   ShieldAlert,
   Search,
@@ -13,6 +15,7 @@ import {
 } from 'lucide-react';
 
 export const InvestigationsPage = () => {
+  const toast = useToast();
   const [claims, setClaims] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedClaim, setSelectedClaim] = useState(null);
@@ -56,9 +59,9 @@ export const InvestigationsPage = () => {
       setSelectedClaim(null);
       setNotes('');
       await loadClaims();
-      alert('Review decision submitted successfully.');
+      toast.success('SIU review decision committed and recorded in audit trail.');
     } catch (err) {
-      alert('Review failed: ' + err.message);
+      toast.error('Review failed: ' + err.message);
     } finally {
       setSubmitting(false);
     }
@@ -84,6 +87,9 @@ export const InvestigationsPage = () => {
       </div>
 
       <div className="dcare-card overflow-hidden">
+        {loading ? (
+          <SkeletonTable rows={5} />
+        ) : (
         <div className="overflow-x-auto">
           <table className="dcare-table">
             <thead>
@@ -151,6 +157,7 @@ export const InvestigationsPage = () => {
             </tbody>
           </table>
         </div>
+        )}
       </div>
 
       {/* Review Modal */}

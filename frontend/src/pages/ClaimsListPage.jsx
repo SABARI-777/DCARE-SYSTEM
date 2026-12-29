@@ -3,6 +3,7 @@ import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { Link } from 'react-router-dom';
 import { StatusBadge } from '../components/StatusBadge';
+import { SkeletonTable } from '../components/LoadingStates';
 import { Search, Filter, PlusCircle, ArrowRight, RefreshCw } from 'lucide-react';
 
 export const ClaimsListPage = () => {
@@ -120,6 +121,9 @@ export const ClaimsListPage = () => {
 
       {/* Claims Table */}
       <div className="dcare-card overflow-hidden">
+        {loading ? (
+          <SkeletonTable rows={6} />
+        ) : (
         <div className="overflow-x-auto">
           <table className="dcare-table">
             <thead>
@@ -187,6 +191,7 @@ export const ClaimsListPage = () => {
             </tbody>
           </table>
         </div>
+        )}
       </div>
     </div>
   );

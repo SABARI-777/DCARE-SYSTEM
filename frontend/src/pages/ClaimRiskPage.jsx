@@ -2,10 +2,12 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
 import { RiskGauge } from '../components/RiskGauge';
 import { ConsistencyMatrix } from '../components/ConsistencyMatrix';
 import { ShapVisualizer } from '../components/ShapVisualizer';
 import { EvidencePanel } from '../components/EvidencePanel';
+import { SkeletonRiskHub, AiProcessingOverlay } from '../components/LoadingStates';
 import {
   Sparkles,
   ShieldCheck,
@@ -21,6 +23,7 @@ import {
 export const ClaimRiskPage = () => {
   const { id } = useParams();
   const { canReview } = useAuth();
+  const toast = useToast();
 
   const [claim, setClaim] = useState(null);
   const [riskData, setRiskData] = useState(null);
@@ -56,8 +59,9 @@ export const ClaimRiskPage = () => {
       const res = await api.evaluateClaimRisk(id);
       setClaim(res.claim);
       setRiskData(res);
+      toast.success(`Risk evaluation updated: ${res.assessment?.overallRiskScore}/100 (${res.assessment?.riskLevel})`);
     } catch (err) {
-      alert('Risk assessment failed: ' + err.message);
+      toast.error('Risk assessment failed: ' + err.message);
     } finally {
       setEvaluating(false);
     }
@@ -73,9 +77,9 @@ export const ClaimRiskPage = () => {
       setReviewModalOpen(false);
       setNotes('');
       await loadRiskData();
-      alert('Review decision successfully submitted and recorded in audit trail.');
+      toast.success('Review decision recorded immutably in the audit trail.');
     } catch (err) {
-      alert('Review submission failed: ' + err.message);
+      toast.error('Review submission failed: ' + err.message);
     } finally {
       setSubmittingReview(false);
     }
@@ -93,8 +97,13 @@ export const ClaimRiskPage = () => {
     } catch (ignored) {}
   }
 
+  if (loading) {
+    return <SkeletonRiskHub />;
+  }
+
   return (
     <div className="page-wrapper space-y-6">
+      <AiProcessingOverlay visible={evaluating} title="Recalculating Multi-Model Fraud Risk & TreeSHAP" />
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-800">
         <div>

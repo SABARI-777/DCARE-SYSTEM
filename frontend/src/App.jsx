@@ -1,9 +1,12 @@
-import React from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import React, { useState } from 'react';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { ThemeProvider } from './context/ThemeContext';
+import { ToastProvider } from './context/ToastContext';
 
 import { Navbar } from './components/Navbar';
 import { Sidebar } from './components/Sidebar';
+import { LaunchSplash } from './components/LaunchSplash';
 
 import { LoginPage } from './pages/LoginPage';
 import { DashboardPage } from './pages/DashboardPage';
@@ -21,13 +24,11 @@ const STAFF_ROLES = ['ROLE_CLAIM_OFFICER', 'ROLE_FRAUD_INVESTIGATOR', 'ROLE_ADMI
 
 const ProtectedLayout = ({ children, requiredRole = null, allowedRoles = null }) => {
   const { user, loading } = useAuth();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const location = useLocation();
 
   if (loading) {
-    return (
-      <div className="min-h-screen bg-slate-950 flex items-center justify-center text-slate-400 text-sm">
-        Initializing DCARE Secure Session...
-      </div>
-    );
+    return null;
   }
 
   if (!user) {
@@ -43,11 +44,11 @@ const ProtectedLayout = ({ children, requiredRole = null, allowedRoles = null })
   }
 
   return (
-    <div className="layout-container bg-slate-950">
-      <Sidebar />
+    <div className="layout-container">
+      <Sidebar mobileOpen={mobileMenuOpen} onClose={() => setMobileMenuOpen(false)} />
       <div className="main-content">
-        <Navbar />
-        <main className="flex-1 overflow-y-auto">
+        <Navbar onToggleMenu={() => setMobileMenuOpen((v) => !v)} />
+        <main key={location.pathname} className="flex-1 overflow-y-auto">
           {children}
         </main>
       </div>
@@ -55,106 +56,61 @@ const ProtectedLayout = ({ children, requiredRole = null, allowedRoles = null })
   );
 };
 
-export default function App() {
+const AppShell = () => {
+  const { loading } = useAuth();
+  const [showSplash, setShowSplash] = useState(() => !sessionStorage.getItem('dcare_splash_seen'));
+
+  const handleSplashFinish = () => {
+    sessionStorage.setItem('dcare_splash_seen', '1');
+    setShowSplash(false);
+  };
+
   return (
-    <AuthProvider>
+    <>
+      {showSplash && <LaunchSplash ready={!loading} onFinish={handleSplashFinish} />}
       <BrowserRouter>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
 
-          <Route
-            path="/dashboard"
-            element={
-              <ProtectedLayout>
-                <DashboardPage />
-              </ProtectedLayout>
-            }
-          />
-
-          <Route
-            path="/claims"
-            element={
-              <ProtectedLayout>
-                <ClaimsListPage />
-              </ProtectedLayout>
-            }
-          />
-
-          <Route
-            path="/claims/new"
-            element={
-              <ProtectedLayout>
-                <ClaimCreatePage />
-              </ProtectedLayout>
-            }
-          />
-
-          <Route
-            path="/claims/:id"
-            element={
-              <ProtectedLayout>
-                <ClaimDetailPage />
-              </ProtectedLayout>
-            }
-          />
-
-          <Route
-            path="/claims/:id/documents"
-            element={
-              <ProtectedLayout>
-                <ClaimDocumentsPage />
-              </ProtectedLayout>
-            }
-          />
-
-          <Route
-            path="/claims/:id/risk"
-            element={
-              <ProtectedLayout>
-                <ClaimRiskPage />
-              </ProtectedLayout>
-            }
-          />
+          <Route path="/dashboard" element={<ProtectedLayout><DashboardPage /></ProtectedLayout>} />
+          <Route path="/claims" element={<ProtectedLayout><ClaimsListPage /></ProtectedLayout>} />
+          <Route path="/claims/new" element={<ProtectedLayout><ClaimCreatePage /></ProtectedLayout>} />
+          <Route path="/claims/:id" element={<ProtectedLayout><ClaimDetailPage /></ProtectedLayout>} />
+          <Route path="/claims/:id/documents" element={<ProtectedLayout><ClaimDocumentsPage /></ProtectedLayout>} />
+          <Route path="/claims/:id/risk" element={<ProtectedLayout><ClaimRiskPage /></ProtectedLayout>} />
 
           <Route
             path="/investigations"
-            element={
-              <ProtectedLayout allowedRoles={STAFF_ROLES}>
-                <InvestigationsPage />
-              </ProtectedLayout>
-            }
+            element={<ProtectedLayout allowedRoles={STAFF_ROLES}><InvestigationsPage /></ProtectedLayout>}
           />
-
           <Route
             path="/analytics"
-            element={
-              <ProtectedLayout allowedRoles={STAFF_ROLES}>
-                <AnalyticsPage />
-              </ProtectedLayout>
-            }
+            element={<ProtectedLayout allowedRoles={STAFF_ROLES}><AnalyticsPage /></ProtectedLayout>}
           />
-
           <Route
             path="/audit-logs"
-            element={
-              <ProtectedLayout allowedRoles={STAFF_ROLES}>
-                <AuditLogsPage />
-              </ProtectedLayout>
-            }
+            element={<ProtectedLayout allowedRoles={STAFF_ROLES}><AuditLogsPage /></ProtectedLayout>}
           />
-
           <Route
             path="/admin"
-            element={
-              <ProtectedLayout requiredRole="ROLE_ADMIN">
-                <AdminPage />
-              </ProtectedLayout>
-            }
+            element={<ProtectedLayout requiredRole="ROLE_ADMIN"><AdminPage /></ProtectedLayout>}
           />
 
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>
       </BrowserRouter>
-    </AuthProvider>
+    </>
+  );
+};
+
+export default function App() {
+  return (
+    <ThemeProvider>
+      <ToastProvider>
+        <AuthProvider>
+          <AppShell />
+        </AuthProvider>
+      </ToastProvider>
+    </ThemeProvider>
   );
 }

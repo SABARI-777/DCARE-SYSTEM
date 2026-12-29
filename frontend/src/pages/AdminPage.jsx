@@ -1,8 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { api } from '../api/client';
+import { useToast } from '../context/ToastContext';
+import { SkeletonTable } from '../components/LoadingStates';
 import { ShieldCheck, UserCheck, UserX, Sliders, RefreshCw, AlertTriangle, CheckCircle, XCircle, Clock, Shield } from 'lucide-react';
 
 export const AdminPage = () => {
+  const toast = useToast();
   const [users, setUsers] = useState([]);
   const [pendingApprovals, setPendingApprovals] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -42,10 +45,12 @@ export const AdminPage = () => {
     try {
       await api.approveUser(userId);
       setActionMessage({ type: 'success', text: `Access granted for ${userName}. Account activated.` });
+      toast.success(`Access granted for ${userName}.`);
       await loadData();
       setTimeout(() => setActionMessage({ type: '', text: '' }), 5000);
     } catch (err) {
       setActionMessage({ type: 'error', text: `Approval failed: ${err.message}` });
+      toast.error(`Approval failed: ${err.message}`);
     }
   };
 
@@ -56,19 +61,22 @@ export const AdminPage = () => {
     try {
       await api.rejectUser(userId);
       setActionMessage({ type: 'info', text: `Access request rejected for ${userName}.` });
+      toast.info(`Access request rejected for ${userName}.`);
       await loadData();
       setTimeout(() => setActionMessage({ type: '', text: '' }), 5000);
     } catch (err) {
       setActionMessage({ type: 'error', text: `Rejection failed: ${err.message}` });
+      toast.error(`Rejection failed: ${err.message}`);
     }
   };
 
   const handleToggleUser = async (userId) => {
     try {
       await api.toggleUserStatus(userId);
+      toast.success('Account status updated.');
       await loadData();
     } catch (err) {
-      alert('Failed to toggle status: ' + err.message);
+      toast.error('Failed to toggle status: ' + err.message);
     }
   };
 
@@ -234,6 +242,9 @@ export const AdminPage = () => {
           </div>
         </div>
 
+        {loading ? (
+          <SkeletonTable rows={5} />
+        ) : (
         <div className="overflow-x-auto">
           <table className="dcare-table">
             <thead>
@@ -304,6 +315,7 @@ export const AdminPage = () => {
             </tbody>
           </table>
         </div>
+        )}
       </div>
 
       {/* Threshold Configuration */}

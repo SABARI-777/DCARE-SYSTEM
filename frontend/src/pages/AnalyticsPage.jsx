@@ -12,12 +12,17 @@ import {
 } from 'chart.js';
 import { Doughnut, Bar } from 'react-chartjs-2';
 import { BarChart3, Award } from 'lucide-react';
+import { useTheme } from '../context/ThemeContext';
+import { AnimatedCounter, SkeletonDashboard } from '../components/LoadingStates';
 
 ChartJS.register(ArcElement, Tooltip, Legend, CategoryScale, LinearScale, BarElement, Title);
 
 export const AnalyticsPage = () => {
+  const { isLight } = useTheme();
   const [analytics, setAnalytics] = useState(null);
   const [loading, setLoading] = useState(true);
+  const chartTextColor = isLight ? '#475569' : '#94a3b8';
+  const chartGridColor = isLight ? 'rgba(15, 23, 42, 0.08)' : 'rgba(148, 163, 184, 0.12)';
 
   useEffect(() => {
     loadAnalytics();
@@ -72,6 +77,10 @@ export const AnalyticsPage = () => {
     ]
   };
 
+  if (loading) {
+    return <SkeletonDashboard />;
+  }
+
   return (
     <div className="page-wrapper space-y-6">
       <div className="pb-4 border-b border-slate-800">
@@ -86,36 +95,36 @@ export const AnalyticsPage = () => {
 
       {/* Metrics Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="dcare-card">
+        <div className="dcare-card-lift animate-stagger-1">
           <div className="text-xs font-semibold text-slate-400">Total Claim Volume</div>
           <div className="text-2xl font-extrabold text-white font-heading mt-1">
-            ${Number(analytics?.totalClaimedVolume || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+            <AnimatedCounter value={analytics?.totalClaimedVolume || 0} prefix="$" decimals={2} />
           </div>
           <div className="text-[11px] text-slate-500 mt-1">Across {analytics?.totalClaims || 0} active claims</div>
         </div>
 
-        <div className="dcare-card">
+        <div className="dcare-card-lift animate-stagger-2">
           <div className="text-xs font-semibold text-slate-400">Average Risk Score</div>
           <div className="text-2xl font-extrabold text-amber-400 font-heading mt-1">
-            {Number(analytics?.averageRiskScore || 0).toFixed(1)} / 100
+            <AnimatedCounter value={analytics?.averageRiskScore || 0} decimals={1} suffix=" / 100" />
           </div>
           <div className="text-[11px] text-slate-500 mt-1">Composite evidence blend</div>
         </div>
 
-        <div className="dcare-card">
+        <div className="dcare-card-lift animate-stagger-3">
           <div className="text-xs font-semibold text-slate-400">XGBoost ROC-AUC</div>
           <div className="text-2xl font-extrabold text-blue-400 font-heading mt-1">
-            {Number(xgbMetrics.roc_auc || 0).toFixed(4)}
+            <AnimatedCounter value={xgbMetrics.roc_auc || 0} decimals={4} />
           </div>
           <div className="text-[11px] text-emerald-400 font-semibold mt-1">
             5-Fold CV AUC: {Number(xgbMetrics.cv_roc_auc_mean || xgbMetrics.roc_auc || 0).toFixed(4)}
           </div>
         </div>
 
-        <div className="dcare-card">
+        <div className="dcare-card-lift animate-stagger-4">
           <div className="text-xs font-semibold text-slate-400">XGBoost F1-Score</div>
           <div className="text-2xl font-extrabold text-emerald-400 font-heading mt-1">
-            {Number(xgbMetrics.f1 || 0).toFixed(4)}
+            <AnimatedCounter value={xgbMetrics.f1 || 0} decimals={4} />
           </div>
           <div className="text-[11px] text-slate-500 mt-1">
             {datasetSummary.test_samples || 1200} held-out test claims
@@ -134,7 +143,7 @@ export const AnalyticsPage = () => {
               data={riskChartData}
               options={{
                 plugins: {
-                  legend: { position: 'bottom', labels: { color: '#94a3b8', font: { size: 11 } } }
+                  legend: { position: 'bottom', labels: { color: chartTextColor, font: { size: 11 } } }
                 }
               }}
             />
@@ -152,8 +161,8 @@ export const AnalyticsPage = () => {
                 responsive: true,
                 maintainAspectRatio: false,
                 scales: {
-                  x: { ticks: { color: '#94a3b8', font: { size: 10 } } },
-                  y: { ticks: { color: '#94a3b8', stepSize: 1 } }
+                  x: { ticks: { color: chartTextColor, font: { size: 10 } }, grid: { color: chartGridColor } },
+                  y: { ticks: { color: chartTextColor, stepSize: 1 }, grid: { color: chartGridColor } }
                 },
                 plugins: {
                   legend: { display: false }
