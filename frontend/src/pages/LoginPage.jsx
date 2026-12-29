@@ -122,11 +122,11 @@ export const LoginPage = () => {
             <Shield size={30} className="text-white preserve-white" />
           </div>
         </div>
-        <h1 className="text-3xl font-heading font-extrabold tracking-tight" style={{ color: 'var(--text-primary)' }}>
+        <h1 className="text-2xl font-heading font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>
           DCARE
         </h1>
-        <p className="mt-1 text-xs font-medium max-w-sm mx-auto" style={{ color: 'var(--text-secondary)' }}>
-          Document-Centric Automated Risk Evaluation & Explainable Fraud Intelligence
+        <p className="mt-1 text-[13px]" style={{ color: 'var(--text-muted)' }}>
+          Motor Insurance Claims &amp; Risk Workspace
         </p>
       </div>
 
@@ -293,12 +293,12 @@ export const LoginPage = () => {
           {!isRegister && (
             <div className="mt-6 pt-5 border-t" style={{ borderColor: 'var(--border-subtle)' }}>
               <div className="flex items-center justify-between mb-3">
-                <span className="text-[11px] font-bold uppercase tracking-wider flex items-center gap-1.5" style={{ color: 'var(--text-secondary)' }}>
+                <span className="text-[11px] font-semibold uppercase tracking-wider flex items-center gap-1.5" style={{ color: 'var(--text-muted)' }}>
                   <Sparkles size={12} style={{ color: 'var(--accent-text)' }} />
-                  1-Click Demo Personas
+                  Quick Demo Sign-In
                 </span>
-                <span className="text-[10px] font-mono" style={{ color: 'var(--text-muted)' }}>
-                  RBAC Seeded
+                <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                  4 Roles
                 </span>
               </div>
 

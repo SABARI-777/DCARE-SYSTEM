@@ -64,25 +64,25 @@ export const Sidebar = ({ mobileOpen = false, onClose }) => {
 
             <NavLink to="/claims" className={navItemClass}>
               <FileSpreadsheet size={16} />
-              <span>{isCustomer ? 'My Claims' : 'All Claims'}</span>
+              <span>{isCustomer ? 'My Claims' : 'Claims'}</span>
             </NavLink>
 
             <NavLink to="/claims/new" className={navItemClass}>
               <PlusCircle size={16} />
-              <span>Submit Claim</span>
+              <span>New Claim</span>
             </NavLink>
 
             {canReview && (
               <NavLink to="/investigations" className={navItemClass}>
                 <ShieldAlert size={16} />
-                <span>Risk & Investigations</span>
+                <span>Investigations</span>
               </NavLink>
             )}
 
             {canReview && (
               <NavLink to="/analytics" className={navItemClass}>
                 <BarChart3 size={16} />
-                <span>Analytics & Metrics</span>
+                <span>Analytics</span>
               </NavLink>
             )}
 
@@ -96,7 +96,7 @@ export const Sidebar = ({ mobileOpen = false, onClose }) => {
             {isAdmin && (
               <NavLink to="/admin" className={navItemClass}>
                 <ShieldCheck size={16} />
-                <span>Admin Settings</span>
+                <span>Users &amp; Access</span>
               </NavLink>
             )}
           </nav>
@@ -120,7 +120,7 @@ export const Sidebar = ({ mobileOpen = false, onClose }) => {
               <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${backendOnline ? 'bg-emerald-400' : 'bg-amber-400'}`} />
               <span className={`relative inline-flex rounded-full h-2 w-2 ${backendOnline ? 'bg-emerald-500' : 'bg-amber-500'}`} />
             </span>
-            {backendOnline ? 'Core API, AI & Redis Live' : 'Reconnecting Services...'}
+            {backendOnline ? 'Services Online' : 'Reconnecting…'}
           </div>
         </div>
       </div>

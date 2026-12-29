@@ -16,11 +16,11 @@ export const ShapVisualizer = ({ shapSummary }) => {
     <div className="dcare-card">
       <div className="pb-4 mb-4 border-b flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2" style={{ borderColor: 'var(--border-subtle)' }}>
         <div>
-          <h3 className="font-heading font-semibold text-base" style={{ color: 'var(--text-primary)' }}>
-            Explainable AI (TreeSHAP Feature Attribution)
+          <h3 className="font-heading font-semibold text-[15px]" style={{ color: 'var(--text-primary)' }}>
+            Why This Score? (SHAP)
           </h3>
-          <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
-            Localized Shapley Additive exPlanations for supervised fraud predictions
+          <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
+            Top factors pushing risk up or down
           </p>
         </div>
         <div className="flex items-center gap-3 text-xs">

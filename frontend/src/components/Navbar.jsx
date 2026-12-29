@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { ThemeSwitcher } from './ThemeSwitcher';
@@ -8,86 +9,67 @@ export const Navbar = ({ onToggleMenu }) => {
   const { user, logout } = useAuth();
   const toast = useToast();
 
-  const getRoleBadge = (role) => {
-    switch (role) {
-      case 'ROLE_ADMIN':
-        return { label: 'System Admin', bg: 'bg-purple-950/80 text-purple-300 border-purple-800' };
-      case 'ROLE_CLAIM_OFFICER':
-        return { label: 'Claim Officer', bg: 'bg-blue-950/80 text-blue-300 border-blue-800' };
-      case 'ROLE_FRAUD_INVESTIGATOR':
-        return { label: 'Fraud Investigator', bg: 'bg-orange-950/80 text-orange-300 border-orange-800' };
-      default:
-        return { label: 'Policyholder', bg: 'bg-emerald-950/80 text-emerald-300 border-emerald-800' };
-    }
-  };
-
-  const badge = getRoleBadge(user?.role);
+  const roleLabel = {
+    ROLE_ADMIN: 'Admin',
+    ROLE_CLAIM_OFFICER: 'Claim Officer',
+    ROLE_FRAUD_INVESTIGATOR: 'Investigator',
+    ROLE_CUSTOMER: 'Policyholder'
+  }[user?.role] || 'User';
 
   const handleLogout = async () => {
     await logout();
-    toast.info('Session signed out and JWT revoked.');
+    toast.info('Signed out.');
   };
 
   return (
-    <header className="dcare-navbar px-4 sm:px-6 py-3 flex items-center justify-between sticky top-0 z-30">
-      <div className="flex items-center gap-3">
+    <header className="dcare-navbar h-14 px-4 sm:px-6 flex items-center justify-between sticky top-0 z-30">
+      <div className="flex items-center gap-3 min-w-0">
         <button
           type="button"
           onClick={onToggleMenu}
-          className="lg:hidden p-2 rounded-xl border transition"
+          className="lg:hidden p-1.5 rounded-lg border transition"
           style={{ borderColor: 'var(--border-card)', color: 'var(--text-primary)' }}
-          aria-label="Toggle navigation"
+          aria-label="Open menu"
         >
           <Menu size={18} />
         </button>
 
-        <div className="w-9 h-9 rounded-xl dcare-brand-badge flex items-center justify-center shrink-0">
-          <Shield size={19} className="text-white preserve-white" />
-        </div>
-        <div>
-          <div className="font-heading font-bold text-lg tracking-tight flex items-center gap-2" style={{ color: 'var(--text-primary)' }}>
-            DCARE
-            <span
-              className="text-[10px] px-2 py-0.5 rounded-full font-mono font-bold"
-              style={{
-                backgroundColor: 'var(--accent-soft)',
-                color: 'var(--accent-text)',
-                border: '1px solid var(--accent-border)'
-              }}
-            >
-              Enterprise AI
-            </span>
+        <Link to="/dashboard" className="flex items-center gap-2.5 min-w-0">
+          <div className="w-8 h-8 rounded-lg dcare-brand-badge flex items-center justify-center shrink-0">
+            <Shield size={16} className="text-white preserve-white" />
           </div>
-          <div className="text-[11px] hidden sm:block" style={{ color: 'var(--text-secondary)' }}>
-            Document-Centric Automated Risk Evaluation Platform
+          <div className="leading-tight truncate">
+            <div className="font-heading font-bold text-[15px]" style={{ color: 'var(--text-primary)' }}>
+              DCARE
+            </div>
+            <div className="text-[11px] hidden sm:block" style={{ color: 'var(--text-muted)' }}>
+              Claims &amp; Risk Suite
+            </div>
           </div>
-        </div>
+        </Link>
       </div>
 
-      <div className="flex items-center gap-2.5 sm:gap-3.5">
+      <div className="flex items-center gap-2.5">
         <ThemeSwitcher />
 
-        <div className="h-6 w-px hidden sm:block" style={{ backgroundColor: 'var(--border-subtle)' }} />
+        <div className="h-5 w-px hidden sm:block" style={{ backgroundColor: 'var(--border-card)' }} />
 
         <div className="flex items-center gap-2.5">
-          <div className="hidden md:block text-right">
-            <div className="text-xs font-bold flex items-center justify-end gap-2" style={{ color: 'var(--text-primary)' }}>
-              <span>{user?.fullName}</span>
-              <span className={`text-[10px] px-2 py-0.5 rounded-full font-semibold border ${badge.bg}`}>
-                {badge.label}
-              </span>
+          <div className="hidden md:block text-right leading-tight">
+            <div className="text-[12.5px] font-semibold" style={{ color: 'var(--text-primary)' }}>
+              {user?.fullName}
             </div>
-            <div className="text-[11px] font-mono mt-0.5" style={{ color: 'var(--text-muted)' }}>
-              {user?.email}
+            <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+              {roleLabel}
             </div>
           </div>
 
           <div
-            className="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs border"
+            className="w-8 h-8 rounded-full flex items-center justify-center font-semibold text-xs border shrink-0"
             style={{
-              backgroundColor: 'var(--accent-soft)',
-              borderColor: 'var(--accent-border)',
-              color: 'var(--accent-text)'
+              backgroundColor: 'var(--bg-elevated)',
+              borderColor: 'var(--border-card)',
+              color: 'var(--text-primary)'
             }}
           >
             {user?.fullName?.charAt(0) || 'U'}
@@ -96,10 +78,11 @@ export const Navbar = ({ onToggleMenu }) => {
           <button
             type="button"
             onClick={handleLogout}
-            title="Sign Out"
-            className="p-2 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition border border-transparent hover:border-rose-500/30"
+            title="Sign out"
+            className="p-2 rounded-lg transition hover:bg-rose-500/10"
+            style={{ color: 'var(--text-muted)' }}
           >
-            <LogOut size={16} />
+            <LogOut size={15} />
           </button>
         </div>
       </div>

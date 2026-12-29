@@ -25,8 +25,8 @@ export const RiskGauge = ({ score = 0, level = 'LOW', recommendation = '' }) => 
 
   return (
     <div className="dcare-card-lift flex flex-col items-center justify-center p-6 text-center">
-      <h3 className="text-xs font-bold tracking-wider uppercase mb-4" style={{ color: 'var(--text-secondary)' }}>
-        Evidence-Aware Risk Score
+      <h3 className="text-[12px] font-semibold tracking-wider uppercase mb-3" style={{ color: 'var(--text-muted)' }}>
+        Risk Score
       </h3>
 
       <div className="relative flex items-center justify-center w-40 h-40">

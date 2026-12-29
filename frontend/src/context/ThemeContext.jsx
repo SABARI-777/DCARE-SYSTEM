@@ -2,37 +2,37 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 
 export const DCARE_THEMES = [
   {
-    id: 'obsidian',
-    name: 'Midnight Obsidian',
-    tagline: 'Executive Blue Dark',
+    id: 'yrp-light',
+    name: 'Warm Editorial',
+    tagline: 'Clean Ivory Light (YRP)',
+    mode: 'light',
+    swatches: ['#FAF9F5', '#FFFFFF', '#C15F3F']
+  },
+  {
+    id: 'yrp-dark',
+    name: 'Carbon Terracotta',
+    tagline: 'Warm Charcoal Dark (YRP)',
     mode: 'dark',
-    swatches: ['#060a14', '#2563eb', '#4f46e5']
+    swatches: ['#0D0E0D', '#151714', '#E17B58']
+  },
+  {
+    id: 'obsidian',
+    name: 'Midnight Blue',
+    tagline: 'Executive Slate Dark',
+    mode: 'dark',
+    swatches: ['#070b14', '#152038', '#2563eb']
   },
   {
     id: 'emerald',
     name: 'Emerald Sentinel',
     tagline: 'Fintech Forest Dark',
     mode: 'dark',
-    swatches: ['#040d0b', '#059669', '#0d9488']
-  },
-  {
-    id: 'aurora',
-    name: 'Aurora Violet',
-    tagline: 'AI Lab Cosmos Dark',
-    mode: 'dark',
-    swatches: ['#080514', '#7c3aed', '#c026d3']
-  },
-  {
-    id: 'copper',
-    name: 'Executive Gold',
-    tagline: 'Obsidian Amber Dark',
-    mode: 'dark',
-    swatches: ['#0d0a07', '#d97706', '#ea580c']
+    swatches: ['#040d0b', '#0a1c18', '#059669']
   },
   {
     id: 'daylight',
     name: 'Crisp Daylight',
-    tagline: 'Clean Enterprise Light',
+    tagline: 'Cool White Light',
     mode: 'light',
     swatches: ['#f1f5f9', '#ffffff', '#2563eb']
   }
@@ -43,7 +43,7 @@ const ThemeContext = createContext(null);
 export const ThemeProvider = ({ children }) => {
   const [theme, setThemeState] = useState(() => {
     const saved = localStorage.getItem('dcare_theme');
-    return DCARE_THEMES.some((t) => t.id === saved) ? saved : 'obsidian';
+    return DCARE_THEMES.some((t) => t.id === saved) ? saved : 'yrp-light';
   });
 
   useEffect(() => {

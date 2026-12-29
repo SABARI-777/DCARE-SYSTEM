@@ -2,9 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { Shield, Cpu, Lock, Sparkles } from 'lucide-react';
 
 const BOOT_STAGES = [
-  { label: 'Initializing Encrypted JWT Vault', icon: Lock },
-  { label: 'Connecting XGBoost, Random Forest & TreeSHAP Engine', icon: Cpu },
-  { label: 'Preparing Enterprise Risk Intelligence Workspace', icon: Sparkles }
+  { label: 'Checking secure session', icon: Lock },
+  { label: 'Connecting AI & risk engine', icon: Cpu },
+  { label: 'Opening workspace', icon: Sparkles }
 ];
 
 export const LaunchSplash = ({ ready = false, onFinish }) => {
