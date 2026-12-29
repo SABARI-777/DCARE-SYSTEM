@@ -1,14 +1,30 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { api } from '../api/client';
 import { SkeletonTable } from '../components/LoadingStates';
+import { CustomSelect } from '../components/CustomSelect';
+import { DateInput } from '../components/DateInput';
 import { formatDateTime, prettyDate, formatEnumLabel, formatDatesInText } from '../utils/dateFormat';
 import { Search, RefreshCw, X } from 'lucide-react';
+
+const ACTION_OPTIONS = [
+  { value: 'ALL', label: 'All Actions' },
+  { value: 'LOGIN', label: 'Login' },
+  { value: 'LOGOUT', label: 'Logout' },
+  { value: 'CLAIM_CREATED', label: 'Claim Created' },
+  { value: 'DOCUMENT_UPLOADED', label: 'Document Uploaded' },
+  { value: 'OCR_COMPLETED', label: 'OCR Completed' },
+  { value: 'FIELD_CORRECTED', label: 'Field Corrected' },
+  { value: 'RISK_CALCULATED', label: 'Risk Calculated' },
+  { value: 'DECISION_MADE', label: 'Decision Made' }
+];
 
 export const AuditLogsPage = () => {
   const [logs, setLogs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filterAction, setFilterAction] = useState('ALL');
   const [searchTerm, setSearchTerm] = useState('');
+  const [fromDate, setFromDate] = useState('');
+  const [toDate, setToDate] = useState('');
 
   useEffect(() => {
     loadLogs();
@@ -33,11 +49,20 @@ export const AuditLogsPage = () => {
         l.userEmail?.toLowerCase().includes(q) ||
         l.description?.toLowerCase().includes(q) ||
         l.entityType?.toLowerCase().includes(q);
-      return matchesAction && matchesSearch;
+      const dayIso = l.createdAt ? String(l.createdAt).slice(0, 10) : '';
+      const matchesFrom = !fromDate || (dayIso && dayIso >= fromDate);
+      const matchesTo = !toDate || (dayIso && dayIso <= toDate);
+      return matchesAction && matchesSearch && matchesFrom && matchesTo;
     });
-  }, [logs, filterAction, searchTerm]);
+  }, [logs, filterAction, searchTerm, fromDate, toDate]);
 
-  const hasFilters = Boolean(searchTerm || filterAction !== 'ALL');
+  const hasFilters = Boolean(searchTerm || filterAction !== 'ALL' || fromDate || toDate);
+  const clearAll = () => {
+    setSearchTerm('');
+    setFilterAction('ALL');
+    setFromDate('');
+    setToDate('');
+  };
 
   return (
     <div className="page-wrapper">
@@ -55,42 +80,45 @@ export const AuditLogsPage = () => {
               placeholder="Search user or event…"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="dcare-input pl-8 py-1.5 text-[13px]"
+              className="dcare-input h-9 pl-8 text-[13px]"
             />
           </div>
 
-          <select
-            value={filterAction}
-            onChange={(e) => setFilterAction(e.target.value)}
-            className="dcare-select py-1.5 text-[13px] w-40"
-          >
-            <option value="ALL">All Actions</option>
-            <option value="LOGIN">Login</option>
-            <option value="LOGOUT">Logout</option>
-            <option value="CLAIM_CREATED">Claim Created</option>
-            <option value="DOCUMENT_UPLOADED">Document Uploaded</option>
-            <option value="OCR_COMPLETED">OCR Completed</option>
-            <option value="FIELD_CORRECTED">Field Corrected</option>
-            <option value="RISK_CALCULATED">Risk Calculated</option>
-            <option value="DECISION_MADE">Decision Made</option>
-          </select>
-
-          {hasFilters && (
-            <button
-              type="button"
-              onClick={() => { setSearchTerm(''); setFilterAction('ALL'); }}
-              className="dcare-btn-secondary py-1.5 px-2.5 text-[12px]"
-              title="Clear filters"
-            >
-              <X size={13} />
-            </button>
-          )}
-
-          <button type="button" onClick={loadLogs} className="dcare-btn-secondary py-1.5 px-2.5" title="Refresh">
+          <button type="button" onClick={loadLogs} className="dcare-btn-secondary h-9 px-2.5" title="Refresh">
             <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
           </button>
         </div>
       </header>
+
+      <section className="dcare-card p-3.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto] gap-3 items-end">
+          <div>
+            <label htmlFor="audit-from" className="block text-[11.5px] font-medium mb-1" style={{ color: 'var(--text-muted)' }}>
+              From Date
+            </label>
+            <DateInput id="audit-from" size="sm" value={fromDate} onChange={setFromDate} showClear />
+          </div>
+          <div>
+            <label htmlFor="audit-to" className="block text-[11.5px] font-medium mb-1" style={{ color: 'var(--text-muted)' }}>
+              To Date
+            </label>
+            <DateInput id="audit-to" size="sm" value={toDate} onChange={setToDate} showClear />
+          </div>
+          <div>
+            <label htmlFor="audit-action" className="block text-[11.5px] font-medium mb-1" style={{ color: 'var(--text-muted)' }}>
+              Action
+            </label>
+            <CustomSelect id="audit-action" size="sm" value={filterAction} onChange={setFilterAction} options={ACTION_OPTIONS} />
+          </div>
+          <div className="flex items-end">
+            {hasFilters && (
+              <button type="button" onClick={clearAll} className="dcare-btn-secondary h-9 px-3 text-[12.5px]">
+                <X size={13} /> Clear
+              </button>
+            )}
+          </div>
+        </div>
+      </section>
 
       <div className="dcare-card p-0 overflow-hidden">
         {loading ? (
@@ -99,7 +127,7 @@ export const AuditLogsPage = () => {
           <div className="p-6">
             <div className="yrp-empty text-[13px]">
               <strong style={{ color: 'var(--text-primary)' }}>No events found</strong>
-              <span>Try adjusting the search or action filter.</span>
+              <span>Try adjusting the search or date filter.</span>
             </div>
           </div>
         ) : (

@@ -2,48 +2,50 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 
 export const DCARE_THEMES = [
   {
-    id: 'yrp-light',
-    name: 'Warm Editorial',
-    tagline: 'Clean Ivory Light (YRP)',
+    id: 'white',
+    name: 'Pure White',
+    tagline: 'Clean Monochrome Light',
     mode: 'light',
-    swatches: ['#FAF9F5', '#FFFFFF', '#C15F3F']
+    swatches: ['#FAFAFA', '#FFFFFF', '#09090B']
   },
   {
-    id: 'yrp-dark',
-    name: 'Carbon Terracotta',
-    tagline: 'Warm Charcoal Dark (YRP)',
+    id: 'black',
+    name: 'Pitch Black',
+    tagline: 'Sleek Monochrome Dark',
     mode: 'dark',
-    swatches: ['#0D0E0D', '#151714', '#E17B58']
+    swatches: ['#09090B', '#141417', '#FAFAFA']
   },
   {
     id: 'obsidian',
     name: 'Midnight Blue',
     tagline: 'Executive Slate Dark',
     mode: 'dark',
-    swatches: ['#070b14', '#152038', '#2563eb']
+    swatches: ['#070B14', '#152038', '#2563EB']
   },
   {
     id: 'emerald',
-    name: 'Emerald Sentinel',
-    tagline: 'Fintech Forest Dark',
+    name: 'Emerald',
+    tagline: 'Deep Forest Dark',
     mode: 'dark',
-    swatches: ['#040d0b', '#0a1c18', '#059669']
-  },
-  {
-    id: 'daylight',
-    name: 'Crisp Daylight',
-    tagline: 'Cool White Light',
-    mode: 'light',
-    swatches: ['#f1f5f9', '#ffffff', '#2563eb']
+    swatches: ['#050D0B', '#0D1F1B', '#10B981']
   }
 ];
+
+const LEGACY_MAP = {
+  'yrp-light': 'white',
+  daylight: 'white',
+  'yrp-dark': 'black',
+  copper: 'black',
+  aurora: 'obsidian'
+};
 
 const ThemeContext = createContext(null);
 
 export const ThemeProvider = ({ children }) => {
   const [theme, setThemeState] = useState(() => {
     const saved = localStorage.getItem('dcare_theme');
-    return DCARE_THEMES.some((t) => t.id === saved) ? saved : 'yrp-light';
+    const mapped = LEGACY_MAP[saved] || saved;
+    return DCARE_THEMES.some((t) => t.id === mapped) ? mapped : 'white';
   });
 
   useEffect(() => {
@@ -54,8 +56,9 @@ export const ThemeProvider = ({ children }) => {
   const activeTheme = DCARE_THEMES.find((t) => t.id === theme) || DCARE_THEMES[0];
 
   const setTheme = (id) => {
-    if (DCARE_THEMES.some((t) => t.id === id)) {
-      setThemeState(id);
+    const resolved = LEGACY_MAP[id] || id;
+    if (DCARE_THEMES.some((t) => t.id === resolved)) {
+      setThemeState(resolved);
     }
   };
 

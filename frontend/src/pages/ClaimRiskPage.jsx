@@ -8,7 +8,15 @@ import { ConsistencyMatrix } from '../components/ConsistencyMatrix';
 import { ShapVisualizer } from '../components/ShapVisualizer';
 import { EvidencePanel } from '../components/EvidencePanel';
 import { ClaimStepper } from '../components/ClaimStepper';
+import { CustomSelect } from '../components/CustomSelect';
 import { SkeletonRiskHub, AiProcessingOverlay } from '../components/LoadingStates';
+
+const DECISION_OPTIONS = [
+  { value: 'APPROVE', label: 'Approve Claim', dot: '#16A34A' },
+  { value: 'REQUEST_INFORMATION', label: 'Request More Information', dot: '#CA8A04' },
+  { value: 'SEND_TO_INVESTIGATION', label: 'Send to Investigation (SIU)', dot: '#EA580C' },
+  { value: 'REJECT', label: 'Reject Claim', dot: '#E11D48' }
+];
 import { Sparkles, FileCheck2, ArrowLeft } from 'lucide-react';
 
 export const ClaimRiskPage = () => {
@@ -175,12 +183,7 @@ export const ClaimRiskPage = () => {
             <form onSubmit={handleReviewSubmit} className="space-y-4">
               <div>
                 <label className="block text-[12px] font-medium mb-1" style={{ color: 'var(--text-secondary)' }}>Decision *</label>
-                <select value={decision} onChange={(e) => setDecision(e.target.value)} className="dcare-select">
-                  <option value="APPROVE">Approve Claim</option>
-                  <option value="REQUEST_INFORMATION">Request More Information</option>
-                  <option value="SEND_TO_INVESTIGATION">Send to Investigation (SIU)</option>
-                  <option value="REJECT">Reject Claim</option>
-                </select>
+                <CustomSelect value={decision} onChange={setDecision} options={DECISION_OPTIONS} />
               </div>
               <div>
                 <label className="block text-[12px] font-medium mb-1" style={{ color: 'var(--text-secondary)' }}>Notes *</label>

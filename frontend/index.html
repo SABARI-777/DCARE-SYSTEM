@@ -4,11 +4,12 @@
     <meta charset="UTF-8" />
     <script>
       try {
-        var t = localStorage.getItem('dcare_theme') || 'yrp-light';
-        document.documentElement.setAttribute('data-theme', t);
+        var raw = localStorage.getItem('dcare_theme') || 'white';
+        var map = { 'yrp-light': 'white', daylight: 'white', 'yrp-dark': 'black', copper: 'black', aurora: 'obsidian' };
+        document.documentElement.setAttribute('data-theme', map[raw] || raw);
       } catch (_) {}
     </script>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23C15F3F'><path d='M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5'/></svg>" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2309090B'><path d='M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5'/></svg>" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>DCARE — Claims & Risk Workspace</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">

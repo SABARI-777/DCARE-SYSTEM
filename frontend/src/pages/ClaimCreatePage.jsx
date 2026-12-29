@@ -3,7 +3,23 @@ import { api } from '../api/client';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '../context/ToastContext';
 import { DateInput } from '../components/DateInput';
+import { CustomSelect } from '../components/CustomSelect';
 import { ArrowRight, AlertCircle } from 'lucide-react';
+
+const CLAIM_TYPE_OPTIONS = [
+  { value: 'ACCIDENT', label: 'Road Accident / Collision' },
+  { value: 'THEFT', label: 'Theft' },
+  { value: 'THIRD_PARTY', label: 'Third Party Liability' },
+  { value: 'WINDSHIELD', label: 'Windshield / Glass' },
+  { value: 'NATURAL_DISASTER', label: 'Flood / Fire / Disaster' }
+];
+
+const PRIORITY_OPTIONS = [
+  { value: 'LOW', label: 'Low', dot: '#16A34A' },
+  { value: 'NORMAL', label: 'Normal', dot: '#2563EB' },
+  { value: 'HIGH', label: 'High', dot: '#EA580C' },
+  { value: 'URGENT', label: 'Urgent', dot: '#E11D48' }
+];
 
 export const ClaimCreatePage = () => {
   const navigate = useNavigate();
@@ -119,33 +135,22 @@ export const ClaimCreatePage = () => {
             <label className="block text-[12px] font-medium mb-1" style={{ color: 'var(--text-secondary)' }}>
               Claim Type *
             </label>
-            <select
+            <CustomSelect
               value={formData.claimType}
-              onChange={(e) => setFormData({ ...formData, claimType: e.target.value })}
-              className="dcare-select"
-            >
-              <option value="ACCIDENT">Road Accident / Collision</option>
-              <option value="THEFT">Theft</option>
-              <option value="THIRD_PARTY">Third Party Liability</option>
-              <option value="WINDSHIELD">Windshield / Glass</option>
-              <option value="NATURAL_DISASTER">Flood / Fire / Disaster</option>
-            </select>
+              onChange={(val) => setFormData({ ...formData, claimType: val })}
+              options={CLAIM_TYPE_OPTIONS}
+            />
           </div>
 
           <div>
             <label className="block text-[12px] font-medium mb-1" style={{ color: 'var(--text-secondary)' }}>
               Priority
             </label>
-            <select
+            <CustomSelect
               value={formData.priority}
-              onChange={(e) => setFormData({ ...formData, priority: e.target.value })}
-              className="dcare-select"
-            >
-              <option value="LOW">Low</option>
-              <option value="NORMAL">Normal</option>
-              <option value="HIGH">High</option>
-              <option value="URGENT">Urgent</option>
-            </select>
+              onChange={(val) => setFormData({ ...formData, priority: val })}
+              options={PRIORITY_OPTIONS}
+            />
           </div>
 
           <div>

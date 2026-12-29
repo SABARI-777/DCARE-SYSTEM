@@ -70,7 +70,7 @@ export const AnalyticsPage = () => {
       {
         label: 'Claims',
         data: Object.values(statusDist),
-        backgroundColor: '#C15F3F',
+        backgroundColor: isLight ? '#09090B' : '#E4E4E7',
         borderRadius: 5
       }
     ]

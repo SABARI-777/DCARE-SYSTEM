@@ -5,8 +5,9 @@ import { Link, useNavigate } from 'react-router-dom';
 import { StatusBadge } from '../components/StatusBadge';
 import { SkeletonTable } from '../components/LoadingStates';
 import { DateInput } from '../components/DateInput';
+import { CustomSelect } from '../components/CustomSelect';
 import { formatDate, formatCurrency, formatEnumLabel } from '../utils/dateFormat';
-import { Search, Plus, RefreshCw, X } from 'lucide-react';
+import { Search, Plus, RefreshCw, X, ArrowUpDown } from 'lucide-react';
 
 const STATUS_TABS = [
   { value: 'ALL', label: 'All' },
@@ -16,6 +17,14 @@ const STATUS_TABS = [
   { value: 'INVESTIGATION', label: 'Investigating' },
   { value: 'APPROVED', label: 'Approved' },
   { value: 'REJECTED', label: 'Rejected' }
+];
+
+const RISK_OPTIONS = [
+  { value: 'ALL', label: 'All Risks' },
+  { value: 'LOW', label: 'Low Risk', dot: '#16A34A' },
+  { value: 'MEDIUM', label: 'Medium Risk', dot: '#CA8A04' },
+  { value: 'HIGH', label: 'High Risk', dot: '#EA580C' },
+  { value: 'CRITICAL', label: 'Critical', dot: '#E11D48' }
 ];
 
 export const ClaimsListPage = () => {
@@ -28,6 +37,7 @@ export const ClaimsListPage = () => {
   const [riskFilter, setRiskFilter] = useState('ALL');
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
+  const [sortBy, setSortBy] = useState({ field: 'createdAt', dir: 'desc' });
 
   useEffect(() => {
     loadClaims();
@@ -53,6 +63,14 @@ export const ClaimsListPage = () => {
     setToDate('');
   };
 
+  const toggleSort = (field) => {
+    setSortBy((prev) =>
+      prev.field === field
+        ? { field, dir: prev.dir === 'asc' ? 'desc' : 'asc' }
+        : { field, dir: 'desc' }
+    );
+  };
+
   const statusCounts = useMemo(() => {
     const counts = { ALL: claims.length };
     for (const c of claims) {
@@ -62,7 +80,7 @@ export const ClaimsListPage = () => {
   }, [claims]);
 
   const filteredClaims = useMemo(() => {
-    return claims.filter((c) => {
+    const list = claims.filter((c) => {
       const q = searchTerm.trim().toLowerCase();
       const matchesSearch =
         !q ||
@@ -77,15 +95,23 @@ export const ClaimsListPage = () => {
       const matchesTo = !toDate || (c.incidentDate && c.incidentDate <= toDate);
       return matchesSearch && matchesStatus && matchesRisk && matchesFrom && matchesTo;
     });
-  }, [claims, searchTerm, statusFilter, riskFilter, fromDate, toDate]);
+
+    const mult = sortBy.dir === 'asc' ? 1 : -1;
+    return [...list].sort((a, b) => {
+      if (sortBy.field === 'claimedAmount') return (Number(a.claimedAmount || 0) - Number(b.claimedAmount || 0)) * mult;
+      if (sortBy.field === 'riskScore') return (Number(a.riskScore || 0) - Number(b.riskScore || 0)) * mult;
+      if (sortBy.field === 'incidentDate') return String(a.incidentDate || '').localeCompare(String(b.incidentDate || '')) * mult;
+      return String(a.createdAt || '').localeCompare(String(b.createdAt || '')) * mult;
+    });
+  }, [claims, searchTerm, statusFilter, riskFilter, fromDate, toDate, sortBy]);
 
   const totalAmount = filteredClaims.reduce((sum, c) => sum + (Number(c.claimedAmount) || 0), 0);
   const highRiskCount = filteredClaims.filter((c) => c.riskLevel === 'HIGH' || c.riskLevel === 'CRITICAL').length;
   const approvedCount = filteredClaims.filter((c) => c.status === 'APPROVED').length;
+  const invalidRange = Boolean(fromDate && toDate && fromDate > toDate);
 
   return (
     <div className="page-wrapper">
-      {/* YRP Single-Row Header with Inline Search & Primary CTA */}
       <header className="yrp-header">
         <div>
           <h1 className="yrp-header__title">{isCustomer ? 'My Claims' : 'Claims'}</h1>
@@ -99,22 +125,21 @@ export const ClaimsListPage = () => {
               placeholder="Search claim, policy, plate…"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="dcare-input pl-8 py-1.5 text-[13px]"
+              className="dcare-input h-9 pl-8 text-[13px]"
             />
           </div>
 
-          <button type="button" onClick={loadClaims} className="dcare-btn-secondary py-1.5 px-2.5" title="Refresh">
+          <button type="button" onClick={loadClaims} className="dcare-btn-secondary h-9 px-2.5" title="Refresh">
             <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
           </button>
 
-          <Link to="/claims/new" className="dcare-btn-primary py-1.5">
+          <Link to="/claims/new" className="dcare-btn-primary h-9">
             <Plus size={15} />
             <span>New Claim</span>
           </Link>
         </div>
       </header>
 
-      {/* Compact KPI Summary */}
       <section className="yrp-kpis">
         <div className="yrp-kpi">
           <span className="yrp-kpi__label">Claims Shown</span>
@@ -138,49 +163,43 @@ export const ClaimsListPage = () => {
         </div>
       </section>
 
-      {/* YRP Quick Date & Risk Filter Strip */}
+      {/* Compact Single-Bar Filter Strip (Custom Calendar DatePickers + CustomSelect) */}
       <section className="dcare-card p-3.5">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto] gap-3 items-end">
           <div>
             <label htmlFor="claims-from" className="block text-[11.5px] font-medium mb-1" style={{ color: 'var(--text-muted)' }}>
               From Date
             </label>
-            <DateInput id="claims-from" value={fromDate} onChange={setFromDate} showClear />
+            <DateInput id="claims-from" size="sm" value={fromDate} onChange={setFromDate} showClear />
           </div>
           <div>
             <label htmlFor="claims-to" className="block text-[11.5px] font-medium mb-1" style={{ color: 'var(--text-muted)' }}>
               To Date
             </label>
-            <DateInput id="claims-to" value={toDate} onChange={setToDate} showClear />
+            <DateInput id="claims-to" size="sm" value={toDate} onChange={setToDate} showClear />
           </div>
           <div>
             <label htmlFor="claims-risk" className="block text-[11.5px] font-medium mb-1" style={{ color: 'var(--text-muted)' }}>
               Risk Level
             </label>
-            <select
-              id="claims-risk"
-              value={riskFilter}
-              onChange={(e) => setRiskFilter(e.target.value)}
-              className="dcare-select text-[13px]"
-            >
-              <option value="ALL">All Risk Levels</option>
-              <option value="LOW">Low Risk</option>
-              <option value="MEDIUM">Medium Risk</option>
-              <option value="HIGH">High Risk</option>
-              <option value="CRITICAL">Critical</option>
-            </select>
+            <CustomSelect id="claims-risk" size="sm" value={riskFilter} onChange={setRiskFilter} options={RISK_OPTIONS} />
           </div>
-          <div className="flex items-center justify-end">
+          <div className="flex items-end">
             {hasFilters && (
-              <button type="button" onClick={clearFilters} className="dcare-btn-secondary text-[12.5px] py-2">
-                <X size={13} /> Clear Filters
+              <button type="button" onClick={clearFilters} className="dcare-btn-secondary h-9 px-3 text-[12.5px]">
+                <X size={13} /> Clear
               </button>
             )}
           </div>
         </div>
+        {invalidRange && (
+          <p className="text-[12px] mt-2 font-medium" style={{ color: 'var(--danger-text)' }}>
+            From Date cannot be after To Date.
+          </p>
+        )}
       </section>
 
-      {/* YRP Status Pill Tabs with Live Counts */}
+      {/* Status Tabs with Live Counts */}
       <nav className="yrp-status-tabs" aria-label="Filter by status">
         {STATUS_TABS.map((tab) => {
           const count = statusCounts[tab.value] || 0;
@@ -199,7 +218,7 @@ export const ClaimsListPage = () => {
         })}
       </nav>
 
-      {/* Claims Table */}
+      {/* Sortable Data Table */}
       <div className="dcare-card p-0 overflow-hidden">
         {loading ? (
           <SkeletonTable rows={6} />
@@ -227,12 +246,24 @@ export const ClaimsListPage = () => {
               <thead>
                 <tr>
                   <th>Claim</th>
-                  <th>Incident Date</th>
+                  <th>
+                    <button type="button" onClick={() => toggleSort('incidentDate')} className="inline-flex items-center gap-1 hover:opacity-80">
+                      Incident Date <ArrowUpDown size={11} />
+                    </button>
+                  </th>
                   <th>Policy / Vehicle</th>
                   <th>Garage</th>
-                  <th className="text-right">Claimed Amount</th>
+                  <th className="text-right">
+                    <button type="button" onClick={() => toggleSort('claimedAmount')} className="inline-flex items-center gap-1 hover:opacity-80 ml-auto">
+                      Amount <ArrowUpDown size={11} />
+                    </button>
+                  </th>
                   <th>Status</th>
-                  <th>Risk</th>
+                  <th>
+                    <button type="button" onClick={() => toggleSort('riskScore')} className="inline-flex items-center gap-1 hover:opacity-80">
+                      Risk <ArrowUpDown size={11} />
+                    </button>
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -243,7 +274,7 @@ export const ClaimsListPage = () => {
                     className="cursor-pointer"
                   >
                     <td>
-                      <div className="font-semibold" style={{ color: 'var(--accent-text)' }}>{c.claimNumber}</div>
+                      <div className="font-semibold" style={{ color: 'var(--text-primary)' }}>{c.claimNumber}</div>
                       <div className="text-[11.5px]" style={{ color: 'var(--text-muted)' }}>{formatEnumLabel(c.claimType)}</div>
                     </td>
                     <td className="tabular-nums whitespace-nowrap">{formatDate(c.incidentDate)}</td>

@@ -3,6 +3,13 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { ThemeSwitcher } from '../components/ThemeSwitcher';
+import { CustomSelect } from '../components/CustomSelect';
+
+const ROLE_OPTIONS = [
+  { value: 'ROLE_CUSTOMER', label: 'Policyholder (Customer)', dot: '#16A34A' },
+  { value: 'ROLE_CLAIM_OFFICER', label: 'Claim Review Officer (Staff)', dot: '#2563EB' },
+  { value: 'ROLE_FRAUD_INVESTIGATOR', label: 'Fraud Risk Investigator (SIU)', dot: '#EA580C' }
+];
 import {
   Shield,
   Lock,
@@ -202,11 +209,7 @@ export const LoginPage = () => {
                   <label className="block text-xs font-semibold mb-1" style={{ color: 'var(--text-secondary)' }}>
                     Account Role Type *
                   </label>
-                  <select value={role} onChange={(e) => setRole(e.target.value)} className="dcare-select">
-                    <option value="ROLE_CUSTOMER">Policyholder (Customer)</option>
-                    <option value="ROLE_CLAIM_OFFICER">Claim Review Officer (Staff)</option>
-                    <option value="ROLE_FRAUD_INVESTIGATOR">Fraud Risk Investigator (SIU)</option>
-                  </select>
+                  <CustomSelect value={role} onChange={setRole} options={ROLE_OPTIONS} />
                 </div>
 
                 {isStaffRole && (

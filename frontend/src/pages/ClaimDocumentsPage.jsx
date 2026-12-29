@@ -4,7 +4,19 @@ import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { ClaimStepper } from '../components/ClaimStepper';
+import { CustomSelect } from '../components/CustomSelect';
 import { AiProcessingOverlay, SkeletonTable } from '../components/LoadingStates';
+
+const DOC_TYPE_OPTIONS = [
+  { value: 'CLAIM_FORM', label: 'Claim Form' },
+  { value: 'ACCIDENT_REPORT', label: 'Police / Accident Report' },
+  { value: 'REPAIR_INVOICE', label: 'Repair Invoice' },
+  { value: 'POLICY_DOCUMENT', label: 'Policy Document' },
+  { value: 'REPAIR_ESTIMATE', label: 'Repair Estimate' },
+  { value: 'DRIVING_LICENSE', label: 'Driving License' },
+  { value: 'VEHICLE_RC', label: 'Vehicle Registration (RC)' },
+  { value: 'OTHER', label: 'Other' }
+];
 import { formatDate, formatDatesInText, formatEnumLabel } from '../utils/dateFormat';
 import { Upload, Edit2, RefreshCw, ExternalLink, ArrowRight, ArrowLeft } from 'lucide-react';
 
@@ -108,16 +120,7 @@ export const ClaimDocumentsPage = () => {
           <label className="block text-[12px] font-medium mb-1" style={{ color: 'var(--text-secondary)' }}>
             Document Type
           </label>
-          <select value={docType} onChange={(e) => setDocType(e.target.value)} className="dcare-select">
-            <option value="CLAIM_FORM">Claim Form</option>
-            <option value="ACCIDENT_REPORT">Police / Accident Report</option>
-            <option value="REPAIR_INVOICE">Repair Invoice</option>
-            <option value="POLICY_DOCUMENT">Policy Document</option>
-            <option value="REPAIR_ESTIMATE">Repair Estimate</option>
-            <option value="DRIVING_LICENSE">Driving License</option>
-            <option value="VEHICLE_RC">Vehicle Registration (RC)</option>
-            <option value="OTHER">Other</option>
-          </select>
+          <CustomSelect value={docType} onChange={setDocType} options={DOC_TYPE_OPTIONS} />
         </div>
 
         <div>
