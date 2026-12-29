@@ -17,7 +17,7 @@ const DOC_TYPE_OPTIONS = [
   { value: 'VEHICLE_RC', label: 'Vehicle Registration (RC)' },
   { value: 'OTHER', label: 'Other' }
 ];
-import { formatDate, formatDatesInText, formatEnumLabel } from '../utils/dateFormat';
+import { formatDate, formatDisplayText, formatCurrency, formatEnumLabel } from '../utils/dateFormat';
 import { Upload, Edit2, RefreshCw, ExternalLink, ArrowRight, ArrowLeft } from 'lucide-react';
 
 export const ClaimDocumentsPage = () => {
@@ -240,7 +240,9 @@ export const ClaimDocumentsPage = () => {
                       </td>
                       <td className="font-medium">{formatEnumLabel(f.fieldName)}</td>
                       <td className="font-mono text-[12.5px] font-semibold">
-                        {formatDatesInText(f.normalizedValue)}
+                        {(f.fieldName === 'invoice_amount' || f.fieldName === 'claimed_amount') && Number.isFinite(Number(f.normalizedValue))
+                          ? formatCurrency(f.normalizedValue)
+                          : formatDisplayText(f.normalizedValue)}
                       </td>
                       <td>
                         <span className={`badge ${f.provenance === 'MANUAL_CORRECTION' ? 'badge-high' : 'badge-info'}`}>

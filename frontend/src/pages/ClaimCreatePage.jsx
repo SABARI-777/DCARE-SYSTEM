@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { useToast } from '../context/ToastContext';
 import { DateInput } from '../components/DateInput';
 import { CustomSelect } from '../components/CustomSelect';
+import { todayIstIso } from '../utils/dateFormat';
 import { ArrowRight, AlertCircle } from 'lucide-react';
 
 const CLAIM_TYPE_OPTIONS = [
@@ -28,7 +29,7 @@ export const ClaimCreatePage = () => {
   const [formData, setFormData] = useState({
     policyNumber: '',
     claimType: 'ACCIDENT',
-    incidentDate: new Date().toISOString().split('T')[0],
+    incidentDate: todayIstIso(),
     incidentLocation: '',
     claimedAmount: '',
     vehicleNumber: '',
@@ -166,7 +167,7 @@ export const ClaimCreatePage = () => {
 
           <div>
             <label className="block text-[12px] font-medium mb-1" style={{ color: 'var(--text-secondary)' }}>
-              Claimed Amount ($) *
+              Claimed Amount (₹) *
             </label>
             <input
               type="number"

@@ -147,8 +147,12 @@ def extract_structured_fields(raw_text: str, doc_type: str) -> Dict[str, Any]:
             else:
                 fields['incident_date'] = d_str
 
-        # 5. Amounts
-        m = re.search(r'(?:Total\s*Amount|Claimed\s*Amount|Total)\s*:\s*[\$₹€USD\s]*([0-9,]+(?:\.[0-9]{2})?)', line_clean, re.IGNORECASE)
+        # 5. Amounts (Supports ₹, Rs., INR, $, €, USD)
+        m = re.search(
+            r'(?:Total\s*Amount|Claimed\s*Amount|Total)\s*:\s*(?:(?:Rs\.?|INR|USD|[\$₹€])\s*)*([0-9,]+(?:\.[0-9]{2})?)',
+            line_clean,
+            re.IGNORECASE,
+        )
         if m:
             amt_str = m.group(1).replace(',', '')
             try:

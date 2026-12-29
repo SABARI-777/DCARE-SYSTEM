@@ -3,7 +3,7 @@ import { api } from '../api/client';
 import { SkeletonTable } from '../components/LoadingStates';
 import { CustomSelect } from '../components/CustomSelect';
 import { DateInput } from '../components/DateInput';
-import { formatDateTime, prettyDate, formatEnumLabel, formatDatesInText } from '../utils/dateFormat';
+import { formatDateTime, prettyDate, formatEnumLabel, formatDisplayText, toIstIsoDate } from '../utils/dateFormat';
 import { Search, RefreshCw, X } from 'lucide-react';
 
 const ACTION_OPTIONS = [
@@ -49,7 +49,7 @@ export const AuditLogsPage = () => {
         l.userEmail?.toLowerCase().includes(q) ||
         l.description?.toLowerCase().includes(q) ||
         l.entityType?.toLowerCase().includes(q);
-      const dayIso = l.createdAt ? String(l.createdAt).slice(0, 10) : '';
+      const dayIso = toIstIsoDate(l.createdAt);
       const matchesFrom = !fromDate || (dayIso && dayIso >= fromDate);
       const matchesTo = !toDate || (dayIso && dayIso <= toDate);
       return matchesAction && matchesSearch && matchesFrom && matchesTo;
@@ -135,7 +135,7 @@ export const AuditLogsPage = () => {
             <table className="dcare-table">
               <thead>
                 <tr>
-                  <th>Time</th>
+                  <th>Time (IST)</th>
                   <th>User</th>
                   <th>Action</th>
                   <th>Entity</th>
@@ -157,7 +157,7 @@ export const AuditLogsPage = () => {
                       {formatEnumLabel(l.entityType)}
                     </td>
                     <td className="text-[12.5px]" style={{ color: 'var(--text-secondary)' }}>
-                      {formatDatesInText(l.description)}
+                      {formatDisplayText(l.description)}
                     </td>
                   </tr>
                 ))}

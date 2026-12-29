@@ -89,7 +89,7 @@ export const AnalyticsPage = () => {
         <div className="yrp-kpi yrp-kpi--accent">
           <span className="yrp-kpi__label">Total Claim Volume</span>
           <strong className="yrp-kpi__value">
-            <AnimatedCounter value={analytics?.totalClaimedVolume || 0} prefix="$" decimals={0} />
+            <AnimatedCounter value={analytics?.totalClaimedVolume || 0} prefix="₹" decimals={0} />
           </strong>
         </div>
         <div className="yrp-kpi">

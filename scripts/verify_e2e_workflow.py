@@ -71,7 +71,7 @@ def main():
     primary_policy = policies[0]
     policy_num = primary_policy["policyNumber"]
     vehicle_num = primary_policy["vehicleNumber"]
-    print(f"  Active Policy Number: {policy_num} | Vehicle: {vehicle_num} | Coverage: ${primary_policy['coverageAmount']}")
+    print(f"  Active Policy Number: {policy_num} | Vehicle: {vehicle_num} | Coverage: ₹{primary_policy['coverageAmount']}")
 
     # -------------------------------------------------------------
     # 2. Scenario 1: Clean Claim (Straight-Through Processing)
@@ -206,7 +206,7 @@ def main():
         print(f"    {status_icon} [{v['ruleName']}] {v['status']}: {v['description']}")
     failed_rules = {v["ruleName"] for v in validations if v["status"] in ("FAILED", "WARNING")}
     assert_true("DOCUMENT_DATE_MISMATCH" in failed_rules, "Per-document date mismatch detected despite matching Claim Form")
-    assert_true("CLAIM_AMOUNT_INVOICE_MISMATCH" in failed_rules, "Invoice amount mismatch detected ($49,500 vs $42,000)")
+    assert_true("CLAIM_AMOUNT_INVOICE_MISMATCH" in failed_rules, "Invoice amount mismatch detected (₹49,500 vs ₹42,000)")
     assert_true(float(assessment2["overallRiskScore"]) >= 62.0, "Scenario 2 escalated to HIGH risk (>= 62.0)")
 
     # Officer refers Claim 2 to SIU (Special Investigation Unit)
@@ -316,7 +316,7 @@ def main():
     print(f"  Processed Claims: {analytics.get('claimsProcessed')}")
     print(f"  Requiring Review: {analytics.get('claimsRequiringReview')}")
     print(f"  High Risk Claims: {analytics.get('highRiskClaims')}")
-    print(f"  Total Value: ${float(analytics.get('totalClaimedVolume', 0)):,.2f}")
+    print(f"  Total Value: ₹{float(analytics.get('totalClaimedVolume', 0)):,.2f}")
     print(f"  Risk Breakdown: {analytics.get('riskLevelDistribution')}")
     assert_true(analytics.get("totalClaims", 0) >= 4, "Analytics reflects created claims")
     assert_true(float(analytics.get("totalClaimedVolume", 0)) > 0, "Analytics totalClaimedVolume is positive")

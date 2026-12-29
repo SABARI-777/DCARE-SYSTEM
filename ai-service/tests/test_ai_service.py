@@ -87,6 +87,9 @@ def test_consistency_engine_detects_per_document_conflict_even_when_another_doc_
     rule_names = {v["rule_name"] for v in result["validations"] if v["status"] in ("FAILED", "WARNING")}
     assert "DOCUMENT_DATE_MISMATCH" in rule_names
     assert "CLAIM_AMOUNT_INVOICE_MISMATCH" in rule_names
+    amt_val = next(v for v in result["validations"] if v["rule_name"] == "CLAIM_AMOUNT_INVOICE_MISMATCH")
+    assert "₹49,500.00" in amt_val["detected_value"]
+    assert "₹42,000.00" in amt_val["expected_value"]
 
 
 def test_consistency_engine_manual_correction_override():

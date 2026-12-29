@@ -118,7 +118,7 @@ export const DashboardPage = () => {
             {isCustomer ? (
               <AnimatedCounter value={approvedClaims.length} />
             ) : (
-              <AnimatedCounter value={totalValue} prefix="$" decimals={0} />
+              <AnimatedCounter value={totalValue} prefix="₹" decimals={0} />
             )}
           </strong>
         </div>

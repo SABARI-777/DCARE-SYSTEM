@@ -225,7 +225,7 @@ export const LoginPage = () => {
                       type="text"
                       value={phoneNumber}
                       onChange={(e) => setPhoneNumber(e.target.value)}
-                      placeholder="+1-800-555-0199"
+                      placeholder="+91-98200-01099"
                       className="dcare-input pl-10 font-mono"
                     />
                   </div>

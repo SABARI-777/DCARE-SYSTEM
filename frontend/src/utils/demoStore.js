@@ -8,7 +8,9 @@
  * - Auto-expires & wipes completely after 15 minutes or on Sign Out.
  */
 
-const STORAGE_KEY = 'dcare_demo_sandbox_v1';
+import { formatCurrency } from './dateFormat';
+
+const STORAGE_KEY = 'dcare_demo_sandbox_v2';
 export const DEMO_TTL_MS = 15 * 60 * 1000; // 15 minutes
 
 // In-memory Blob URLs for files uploaded during the current browser demo tab
@@ -23,7 +25,7 @@ export const DEMO_PERSONAS = [
     email: 'officer@demo.local',
     fullName: 'Senior Claim Reviewer (Demo)',
     role: 'ROLE_CLAIM_OFFICER',
-    phoneNumber: '+1-800-555-0101',
+    phoneNumber: '+91-98200-01001',
     accent: '#2563EB'
   },
   {
@@ -34,7 +36,7 @@ export const DEMO_PERSONAS = [
     email: 'investigator@demo.local',
     fullName: 'Lead Fraud Analyst (Demo)',
     role: 'ROLE_FRAUD_INVESTIGATOR',
-    phoneNumber: '+1-800-555-0102',
+    phoneNumber: '+91-98200-01002',
     accent: '#EA580C'
   },
   {
@@ -45,7 +47,7 @@ export const DEMO_PERSONAS = [
     email: 'customer@demo.local',
     fullName: 'Johnathon Doe (Demo)',
     role: 'ROLE_CUSTOMER',
-    phoneNumber: '+1-800-555-0103',
+    phoneNumber: '+91-98200-01003',
     accent: '#16A34A'
   },
   {
@@ -56,7 +58,7 @@ export const DEMO_PERSONAS = [
     email: 'admin@demo.local',
     fullName: 'DCARE Administrator (Demo)',
     role: 'ROLE_ADMIN',
-    phoneNumber: '+1-800-555-0100',
+    phoneNumber: '+91-98200-01000',
     accent: '#7C3AED'
   }
 ];
@@ -233,7 +235,7 @@ function buildInitialSeed(activeUser) {
       features: { supervisedProb: 0.06, anomalyScore: 22.4, claimAmountZscore: -0.43, claimFrequency90d: 0, documentMismatchCount: 0, duplicateIndicator: 0, garageRepeatCount: 0, incidentToClaimDelayDays: 2 },
       validations: [
         { id: 'v1', ruleName: 'DOCUMENT_DATE_MISMATCH', status: 'PASSED', severity: 'LOW', sourceDocumentType: 'ACCIDENT_REPORT', targetDocumentType: 'CLAIM_FORM', detectedValue: '2026-08-10', expectedValue: '2026-08-10', description: 'Incident dates align across all documents (2026-08-10).' },
-        { id: 'v2', ruleName: 'CLAIM_AMOUNT_INVOICE_MISMATCH', status: 'PASSED', severity: 'LOW', sourceDocumentType: 'REPAIR_INVOICE', targetDocumentType: 'CLAIM_FORM', detectedValue: '$18,500.00', expectedValue: '$18,500.00', description: 'Claimed amount reconciles with Repair Invoice ($18,500.00).' }
+        { id: 'v2', ruleName: 'CLAIM_AMOUNT_INVOICE_MISMATCH', status: 'PASSED', severity: 'LOW', sourceDocumentType: 'REPAIR_INVOICE', targetDocumentType: 'CLAIM_FORM', detectedValue: '₹18,500.00', expectedValue: '₹18,500.00', description: 'Claimed amount reconciles with Repair Invoice (₹18,500.00).' }
       ],
       evidence: []
     },
@@ -242,11 +244,11 @@ function buildInitialSeed(activeUser) {
       features: { supervisedProb: 0.54, anomalyScore: 48.2, claimAmountZscore: 1.57, claimFrequency90d: 1, documentMismatchCount: 2, duplicateIndicator: 0, garageRepeatCount: 0, incidentToClaimDelayDays: 4 },
       validations: [
         { id: 'v3', ruleName: 'DOCUMENT_DATE_MISMATCH', status: 'WARNING', severity: 'MEDIUM', sourceDocumentType: 'ACCIDENT_REPORT', targetDocumentType: 'CLAIM_FORM', detectedValue: '2026-08-14', expectedValue: '2026-08-12', description: 'Incident date in ACCIDENT_REPORT (2026-08-14) differs from CLAIM_FORM (2026-08-12).' },
-        { id: 'v4', ruleName: 'CLAIM_AMOUNT_INVOICE_MISMATCH', status: 'WARNING', severity: 'MEDIUM', sourceDocumentType: 'REPAIR_INVOICE', targetDocumentType: 'CLAIM_FORM', detectedValue: '$49,500.00', expectedValue: '$42,000.00', description: 'Claimed amount ($42,000.00) deviates from REPAIR_INVOICE total ($49,500.00) by $7,500.00.' }
+        { id: 'v4', ruleName: 'CLAIM_AMOUNT_INVOICE_MISMATCH', status: 'WARNING', severity: 'MEDIUM', sourceDocumentType: 'REPAIR_INVOICE', targetDocumentType: 'CLAIM_FORM', detectedValue: '₹49,500.00', expectedValue: '₹42,000.00', description: 'Claimed amount (₹42,000.00) deviates from REPAIR_INVOICE total (₹49,500.00) by ₹7,500.00.' }
       ],
       evidence: [
         { id: 'e1', evidenceType: 'DOCUMENT_MISMATCH', severity: 'MEDIUM', sourceDocument: 'ACCIDENT_REPORT', detectedValue: '2026-08-14', expectedValue: '2026-08-12', contributionScore: 18, description: 'Date discrepancy detected between Accident Report and Claim Form.' },
-        { id: 'e2', evidenceType: 'DOCUMENT_MISMATCH', severity: 'MEDIUM', sourceDocument: 'REPAIR_INVOICE', detectedValue: '$49,500.00', expectedValue: '$42,000.00', contributionScore: 15, description: 'Amount variance of $7,500.00 detected between claimed amount and repair invoice.' }
+        { id: 'e2', evidenceType: 'DOCUMENT_MISMATCH', severity: 'MEDIUM', sourceDocument: 'REPAIR_INVOICE', detectedValue: '₹49,500.00', expectedValue: '₹42,000.00', contributionScore: 15, description: 'Amount variance of ₹7,500.00 detected between claimed amount and repair invoice.' }
       ]
     },
     [c3]: {
@@ -300,7 +302,7 @@ function buildInitialSeed(activeUser) {
       email: 'alex.reviewer@demo.local',
       fullName: 'Alex Morgan (Applicant)',
       role: 'ROLE_CLAIM_OFFICER',
-      phoneNumber: '+1-800-555-0199',
+      phoneNumber: '+91-98200-01099',
       isActive: false,
       isApproved: false,
       approvalStatus: 'PENDING_APPROVAL',
@@ -381,6 +383,7 @@ function writeState(state) {
 
 export function clearDemoSession() {
   localStorage.removeItem(STORAGE_KEY);
+  localStorage.removeItem('dcare_demo_sandbox_v1');
   for (const url of demoBlobUrls.values()) {
     try {
       URL.revokeObjectURL(url);
@@ -654,8 +657,11 @@ export const demoApi = {
     const amtField = fields.find((f) => f.fieldName === 'invoice_amount');
     if (amtField && Math.abs(Number(amtField.normalizedValue) - Number(claim.claimedAmount)) > 100) {
       mismatches++;
-      validations.push({ id: uid('v'), ruleName: 'CLAIM_AMOUNT_INVOICE_MISMATCH', status: 'WARNING', severity: 'MEDIUM', sourceDocumentType: 'REPAIR_INVOICE', targetDocumentType: 'CLAIM_FORM', detectedValue: `$${Number(amtField.normalizedValue).toLocaleString()}`, expectedValue: `$${Number(claim.claimedAmount).toLocaleString()}`, description: 'Invoice total differs from claimed amount.' });
-      evidence.push({ id: uid('e'), evidenceType: 'DOCUMENT_MISMATCH', severity: 'MEDIUM', sourceDocument: 'REPAIR_INVOICE', detectedValue: `$${Number(amtField.normalizedValue).toLocaleString()}`, expectedValue: `$${Number(claim.claimedAmount).toLocaleString()}`, contributionScore: 15, description: 'Amount variance detected between claim and invoice.' });
+      const detFmt = formatCurrency(amtField.normalizedValue);
+      const expFmt = formatCurrency(claim.claimedAmount);
+      const diffFmt = formatCurrency(Math.abs(Number(amtField.normalizedValue) - Number(claim.claimedAmount)));
+      validations.push({ id: uid('v'), ruleName: 'CLAIM_AMOUNT_INVOICE_MISMATCH', status: 'WARNING', severity: 'MEDIUM', sourceDocumentType: 'REPAIR_INVOICE', targetDocumentType: 'CLAIM_FORM', detectedValue: detFmt, expectedValue: expFmt, description: `Claimed amount (${expFmt}) deviates from Repair Invoice total (${detFmt}) by ${diffFmt}.` });
+      evidence.push({ id: uid('e'), evidenceType: 'DOCUMENT_MISMATCH', severity: 'MEDIUM', sourceDocument: 'REPAIR_INVOICE', detectedValue: detFmt, expectedValue: expFmt, contributionScore: 15, description: `Amount variance of ${diffFmt} detected between claim and repair invoice.` });
     }
 
     if (reusedInv) {

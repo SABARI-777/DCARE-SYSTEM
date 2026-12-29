@@ -1,6 +1,6 @@
 import React from 'react';
 import { ArrowRight } from 'lucide-react';
-import { formatDatesInText, formatEnumLabel } from '../utils/dateFormat';
+import { formatDisplayText, formatEnumLabel } from '../utils/dateFormat';
 
 export const ConsistencyMatrix = ({ validations = [] }) => {
   if (!validations || validations.length === 0) {
@@ -50,7 +50,7 @@ export const ConsistencyMatrix = ({ validations = [] }) => {
                       {formatEnumLabel(val.ruleName)}
                     </div>
                     <div className="text-[12px] mt-0.5" style={{ color: 'var(--text-muted)' }}>
-                      {formatDatesInText(val.description)}
+                      {formatDisplayText(val.description)}
                     </div>
                   </td>
                   <td>
@@ -64,10 +64,10 @@ export const ConsistencyMatrix = ({ validations = [] }) => {
                     </span>
                   </td>
                   <td className="font-mono text-[12px] font-medium" style={{ color: 'var(--warning-text)' }}>
-                    {formatDatesInText(val.detectedValue) || '—'}
+                    {formatDisplayText(val.detectedValue) || '—'}
                   </td>
                   <td className="font-mono text-[12px]" style={{ color: 'var(--text-secondary)' }}>
-                    {formatDatesInText(val.expectedValue) || '—'}
+                    {formatDisplayText(val.expectedValue) || '—'}
                   </td>
                 </tr>
               );

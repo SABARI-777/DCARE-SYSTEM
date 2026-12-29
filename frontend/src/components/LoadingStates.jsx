@@ -21,8 +21,8 @@ export const AnimatedCounter = ({ value = 0, decimals = 0, prefix = '', suffix =
   }, [value, duration]);
 
   const formatted = decimals > 0
-    ? display.toLocaleString(undefined, { minimumFractionDigits: decimals, maximumFractionDigits: decimals })
-    : Math.round(display).toLocaleString();
+    ? display.toLocaleString('en-IN', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })
+    : Math.round(display).toLocaleString('en-IN');
 
   return <>{prefix}{formatted}{suffix}</>;
 };

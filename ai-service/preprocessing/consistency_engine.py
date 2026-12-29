@@ -23,6 +23,28 @@ def _norm_vehicle(val: Any) -> str:
     return str(val).replace('-', '').replace(' ', '').strip().upper() if val is not None else ""
 
 
+def _format_inr(amount: float) -> str:
+    """Formats a float in Indian Rupees with Indian lakh/crore grouping (e.g. ₹1,28,000.00)."""
+    sign = "-" if amount < 0 else ""
+    whole, frac = f"{abs(amount):.2f}".split(".")
+    if len(whole) > 3:
+        last3 = whole[-3:]
+        rest = whole[:-3]
+        groups = []
+        while len(rest) > 2:
+            groups.append(rest[-2:])
+            rest = rest[:-2]
+        if rest:
+            groups.append(rest)
+        whole = ",".join(reversed(groups)) + "," + last3
+    return f"{sign}₹{whole}.{frac}"
+
+
+def _parse_amount(val: Any) -> float:
+    cleaned = str(val).replace('₹', '').replace('$', '').replace('Rs.', '').replace('Rs', '').replace('INR', '').replace(',', '').strip()
+    return float(cleaned)
+
+
 def _collect_field_occurrences(
     documents: List[Dict[str, Any]],
     extracted_fields: Dict[str, Any],
@@ -265,7 +287,7 @@ class ConsistencyEngine:
             amt_mismatches = []
             for src, v in inv_amt_occ:
                 try:
-                    amt_val = float(str(v).replace('$', '').replace(',', '').strip())
+                    amt_val = _parse_amount(v)
                 except ValueError:
                     continue
                 diff = abs(amt_val - claim_amount)
@@ -279,32 +301,32 @@ class ConsistencyEngine:
                         'category': 'AMOUNT_TOLERANCE',
                         'status': 'WARNING',
                         'severity': 'MEDIUM',
-                        'description': f"Claimed amount (${claim_amount:,.2f}) deviates from {src} total (${amt_val:,.2f}) by ${diff:,.2f}.",
-                        'detected_value': f"${amt_val:,.2f}",
-                        'expected_value': f"${claim_amount:,.2f}",
+                        'description': f"Claimed amount ({_format_inr(claim_amount)}) deviates from {src} total ({_format_inr(amt_val)}) by {_format_inr(diff)}.",
+                        'detected_value': _format_inr(amt_val),
+                        'expected_value': _format_inr(claim_amount),
                         'source_document_type': src,
                         'target_document_type': 'CLAIM_FORM',
                     })
                     evidence.append({
                         'type': 'DOCUMENT_MISMATCH',
-                        'description': f"Amount variance of ${diff:,.2f} detected between claimed amount and {src}.",
+                        'description': f"Amount variance of {_format_inr(diff)} detected between claimed amount and {src}.",
                         'severity': 'MEDIUM',
                         'source_doc': src,
                         'source_field': 'invoice_amount',
-                        'detected_value': f"${amt_val:,.2f}",
-                        'expected_value': f"${claim_amount:,.2f}",
+                        'detected_value': _format_inr(amt_val),
+                        'expected_value': _format_inr(claim_amount),
                         'contribution': 15.0,
                     })
             else:
-                first_amt = float(str(inv_amt_occ[0][1]).replace('$', '').replace(',', '').strip())
+                first_amt = _parse_amount(inv_amt_occ[0][1])
                 validations.append({
                     'rule_name': 'CLAIM_AMOUNT_INVOICE_MISMATCH',
                     'category': 'AMOUNT_TOLERANCE',
                     'status': 'PASSED',
                     'severity': 'LOW',
-                    'description': f"Claimed amount reconciles with Repair Invoice (${claim_amount:,.2f}).",
-                    'detected_value': f"${first_amt:,.2f}",
-                    'expected_value': f"${claim_amount:,.2f}",
+                    'description': f"Claimed amount reconciles with Repair Invoice ({_format_inr(claim_amount)}).",
+                    'detected_value': _format_inr(first_amt),
+                    'expected_value': _format_inr(claim_amount),
                     'source_document_type': inv_amt_occ[0][0],
                     'target_document_type': 'CLAIM_FORM',
                 })

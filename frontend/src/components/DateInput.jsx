@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { Calendar, ChevronLeft, ChevronRight, X } from 'lucide-react';
-import { formatDate, parseDisplayToIso } from '../utils/dateFormat';
+import { formatDate, parseDisplayToIso, todayIstIso } from '../utils/dateFormat';
 
 const MONTHS = [
   'January', 'February', 'March', 'April', 'May', 'June',
@@ -36,11 +36,11 @@ export const DateInput = ({
     return { y, m: m - 1, d };
   }, [value]);
 
-  const now = new Date();
-  const todayIso = toIso(now.getFullYear(), now.getMonth(), now.getDate());
+  const todayIso = todayIstIso();
+  const [todayY, todayM] = todayIso.split('-').map(Number);
 
-  const [viewYear, setViewYear] = useState(parsedSelected?.y ?? now.getFullYear());
-  const [viewMonth, setViewMonth] = useState(parsedSelected?.m ?? now.getMonth());
+  const [viewYear, setViewYear] = useState(parsedSelected?.y ?? todayY);
+  const [viewMonth, setViewMonth] = useState(parsedSelected?.m ?? (todayM - 1));
 
   useEffect(() => {
     setText(value ? formatDate(value, '') : '');

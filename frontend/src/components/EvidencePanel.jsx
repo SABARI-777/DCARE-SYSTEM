@@ -1,6 +1,6 @@
 import React from 'react';
 import { ShieldCheck } from 'lucide-react';
-import { formatDatesInText, formatEnumLabel } from '../utils/dateFormat';
+import { formatDisplayText, formatEnumLabel } from '../utils/dateFormat';
 
 export const EvidencePanel = ({ evidence = [] }) => {
   if (!evidence || evidence.length === 0) {
@@ -47,14 +47,14 @@ export const EvidencePanel = ({ evidence = [] }) => {
                   <span className={`badge ${sevCls}`}>{formatEnumLabel(item.severity)}</span>
                 </div>
                 <p className="text-[12.5px]" style={{ color: 'var(--text-secondary)' }}>
-                  {formatDatesInText(item.description)}
+                  {formatDisplayText(item.description)}
                 </p>
               </div>
               <div className="flex items-center gap-4 shrink-0 text-[12px] tabular-nums">
                 <div className="text-right">
                   <div style={{ color: 'var(--text-muted)' }}>{formatEnumLabel(item.sourceDocument || 'Claim')}</div>
                   <div className="font-mono font-semibold" style={{ color: 'var(--text-primary)' }}>
-                    {formatDatesInText(item.detectedValue) || '—'}
+                    {formatDisplayText(item.detectedValue) || '—'}
                   </div>
                 </div>
                 <span className="badge badge-high font-mono">+{item.contributionScore || 0}</span>
