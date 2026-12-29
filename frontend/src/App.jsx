@@ -21,6 +21,8 @@ import { AuditLogsPage } from './pages/AuditLogsPage';
 import { AdminPage } from './pages/AdminPage';
 
 const STAFF_ROLES = ['ROLE_CLAIM_OFFICER', 'ROLE_FRAUD_INVESTIGATOR', 'ROLE_ADMIN'];
+const SIU_ROLES = ['ROLE_FRAUD_INVESTIGATOR', 'ROLE_ADMIN'];
+const CLAIM_CREATE_ROLES = ['ROLE_CUSTOMER', 'ROLE_ADMIN'];
 
 const ProtectedLayout = ({ children, requiredRole = null, allowedRoles = null }) => {
   const { user, loading } = useAuth();
@@ -74,14 +76,20 @@ const AppShell = () => {
 
           <Route path="/dashboard" element={<ProtectedLayout><DashboardPage /></ProtectedLayout>} />
           <Route path="/claims" element={<ProtectedLayout><ClaimsListPage /></ProtectedLayout>} />
-          <Route path="/claims/new" element={<ProtectedLayout><ClaimCreatePage /></ProtectedLayout>} />
+          <Route
+            path="/claims/new"
+            element={<ProtectedLayout allowedRoles={CLAIM_CREATE_ROLES}><ClaimCreatePage /></ProtectedLayout>}
+          />
           <Route path="/claims/:id" element={<ProtectedLayout><ClaimDetailPage /></ProtectedLayout>} />
           <Route path="/claims/:id/documents" element={<ProtectedLayout><ClaimDocumentsPage /></ProtectedLayout>} />
-          <Route path="/claims/:id/risk" element={<ProtectedLayout><ClaimRiskPage /></ProtectedLayout>} />
+          <Route
+            path="/claims/:id/risk"
+            element={<ProtectedLayout allowedRoles={STAFF_ROLES}><ClaimRiskPage /></ProtectedLayout>}
+          />
 
           <Route
             path="/investigations"
-            element={<ProtectedLayout allowedRoles={STAFF_ROLES}><InvestigationsPage /></ProtectedLayout>}
+            element={<ProtectedLayout allowedRoles={SIU_ROLES}><InvestigationsPage /></ProtectedLayout>}
           />
           <Route
             path="/analytics"
@@ -89,7 +97,7 @@ const AppShell = () => {
           />
           <Route
             path="/audit-logs"
-            element={<ProtectedLayout allowedRoles={STAFF_ROLES}><AuditLogsPage /></ProtectedLayout>}
+            element={<ProtectedLayout requiredRole="ROLE_ADMIN"><AuditLogsPage /></ProtectedLayout>}
           />
           <Route
             path="/admin"

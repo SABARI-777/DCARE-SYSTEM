@@ -10,7 +10,7 @@
 
 import { formatCurrency } from './dateFormat';
 
-const STORAGE_KEY = 'dcare_demo_sandbox_v2';
+const STORAGE_KEY = 'dcare_demo_sandbox_v3';
 export const DEMO_TTL_MS = 15 * 60 * 1000; // 15 minutes
 
 // In-memory Blob URLs for files uploaded during the current browser demo tab
@@ -23,7 +23,7 @@ export const DEMO_PERSONAS = [
     label: 'Claim Officer',
     subtitle: 'Desk Review & STP',
     email: 'officer@demo.local',
-    fullName: 'Senior Claim Reviewer (Demo)',
+    fullName: 'Senior Claim Reviewer',
     role: 'ROLE_CLAIM_OFFICER',
     phoneNumber: '+91-98200-01001',
     accent: '#2563EB'
@@ -34,7 +34,7 @@ export const DEMO_PERSONAS = [
     label: 'Fraud Investigator',
     subtitle: 'SIU & SHAP Review',
     email: 'investigator@demo.local',
-    fullName: 'Lead Fraud Analyst (Demo)',
+    fullName: 'Lead Fraud Analyst',
     role: 'ROLE_FRAUD_INVESTIGATOR',
     phoneNumber: '+91-98200-01002',
     accent: '#EA580C'
@@ -45,7 +45,7 @@ export const DEMO_PERSONAS = [
     label: 'Policyholder',
     subtitle: 'Submit Claims & PDFs',
     email: 'customer@demo.local',
-    fullName: 'Johnathon Doe (Demo)',
+    fullName: 'Johnathon Doe',
     role: 'ROLE_CUSTOMER',
     phoneNumber: '+91-98200-01003',
     accent: '#16A34A'
@@ -56,7 +56,7 @@ export const DEMO_PERSONAS = [
     label: 'System Admin',
     subtitle: 'Approvals & Audit',
     email: 'admin@demo.local',
-    fullName: 'DCARE Administrator (Demo)',
+    fullName: 'DCARE Administrator',
     role: 'ROLE_ADMIN',
     phoneNumber: '+91-98200-01000',
     accent: '#7C3AED'
@@ -88,6 +88,7 @@ function buildInitialSeed(activeUser) {
   const c2 = 'demo-clm-2';
   const c3 = 'demo-clm-3';
   const c4 = 'demo-clm-4';
+  const c5 = 'demo-clm-5';
 
   const claims = [
     {
@@ -111,17 +112,37 @@ function buildInitialSeed(activeUser) {
       createdAt: nowIso
     },
     {
-      id: c2,
-      claimNumber: 'DEMO-2002',
+      id: c5,
+      claimNumber: 'DEMO-1005',
       policyNumber: 'POL-99281',
       customerId: 'demo-customer',
+      claimType: 'WINDSHIELD',
+      incidentDate: '2026-08-22',
+      incidentLocation: 'Bandra-Worli Sea Link, Mumbai',
+      claimedAmount: 9200,
+      approvedAmount: null,
+      description: 'Front windshield cracked by stone debris on highway.',
+      vehicleNumber: 'MH-02-CB-4091',
+      garageName: 'Apex Auto Care Center',
+      invoiceNumber: 'INV-2026-955',
+      status: 'SUBMITTED',
+      priority: 'NORMAL',
+      riskScore: 12.4,
+      riskLevel: 'LOW',
+      createdAt: nowIso
+    },
+    {
+      id: c2,
+      claimNumber: 'DEMO-2002',
+      policyNumber: 'POL-77410',
+      customerId: 'demo-customer-2',
       claimType: 'ACCIDENT',
       incidentDate: '2026-08-12',
-      incidentLocation: 'Western Express Highway',
+      incidentLocation: 'Western Express Highway, Mumbai',
       claimedAmount: 42000,
       approvedAmount: null,
-      description: 'Side collision on expressway during rain.',
-      vehicleNumber: 'MH-02-CB-4091',
+      description: 'Side collision on expressway during heavy rain.',
+      vehicleNumber: 'MH-04-DK-7712',
       garageName: 'QuickFix Garage',
       invoiceNumber: 'INV-2026-902',
       status: 'ENHANCED_REVIEW',
@@ -134,15 +155,15 @@ function buildInitialSeed(activeUser) {
       id: c3,
       claimNumber: 'DEMO-3003',
       policyNumber: 'POL-88314',
-      customerId: 'demo-customer',
+      customerId: 'demo-customer-3',
       claimType: 'ACCIDENT',
       incidentDate: '2026-08-20',
-      incidentLocation: 'Electronic City Flyover',
+      incidentLocation: 'Electronic City Flyover, Bengaluru',
       claimedAmount: 128000,
       approvedAmount: null,
       description: 'High-speed front impact causing severe engine compartment damage.',
       vehicleNumber: 'KA-01-MJ-8822',
-      garageName: 'Apex Auto Care Center',
+      garageName: 'Metro Motor Works',
       invoiceNumber: 'INV-2026-940',
       status: 'RISK_ASSESSED',
       priority: 'URGENT',
@@ -153,15 +174,15 @@ function buildInitialSeed(activeUser) {
     {
       id: c4,
       claimNumber: 'DEMO-4004',
-      policyNumber: 'POL-99281',
-      customerId: 'demo-customer',
+      policyNumber: 'POL-66109',
+      customerId: 'demo-customer-4',
       claimType: 'ACCIDENT',
       incidentDate: '2026-08-25',
-      incidentLocation: 'Downtown Garage Level 2',
+      incidentLocation: 'Anna Salai, Chennai',
       claimedAmount: 18500,
       approvedAmount: null,
-      description: 'Billing for bumper panel replacement.',
-      vehicleNumber: 'MH-02-CB-4091',
+      description: 'Duplicate billing submitted for bumper panel replacement.',
+      vehicleNumber: 'TN-09-AQ-3319',
       garageName: 'Apex Auto Care Center',
       invoiceNumber: 'INV-2026-891',
       status: 'INVESTIGATION',
@@ -186,7 +207,7 @@ function buildInitialSeed(activeUser) {
     {
       id: 'demo-pol-2',
       policyNumber: 'POL-88314',
-      customerId: 'demo-customer',
+      customerId: 'demo-customer-3',
       vehicleNumber: 'KA-01-MJ-8822',
       policyType: 'COMMERCIAL_FLEET',
       coverageAmount: 750000,
@@ -384,6 +405,7 @@ function writeState(state) {
 export function clearDemoSession() {
   localStorage.removeItem(STORAGE_KEY);
   localStorage.removeItem('dcare_demo_sandbox_v1');
+  localStorage.removeItem('dcare_demo_sandbox_v2');
   for (const url of demoBlobUrls.values()) {
     try {
       URL.revokeObjectURL(url);
@@ -496,7 +518,10 @@ export const demoApi = {
   getClaimById: async (id) => {
     const s = requireState();
     const claim = s.claims.find((c) => c.id === id);
-    if (!claim) throw new Error('Claim not found in demo workspace.');
+    if (!claim) throw new Error('Claim not found.');
+    if (s.activeUser.role === 'ROLE_CUSTOMER' && claim.customerId !== s.activeUser.userId) {
+      throw new Error('Access denied to another policyholder claim.');
+    }
     return claim;
   },
 
@@ -786,21 +811,33 @@ export const demoApi = {
     };
   },
 
-  getAuditLogs: async () => requireState().auditLogs,
+  getAuditLogs: async () => {
+    const s = requireState();
+    if (s.activeUser.role !== 'ROLE_ADMIN') throw new Error('Admin access required.');
+    return s.auditLogs;
+  },
 
-  getUsers: async () => requireState().users,
+  getUsers: async () => {
+    const s = requireState();
+    if (s.activeUser.role !== 'ROLE_ADMIN') throw new Error('Admin access required.');
+    return s.users;
+  },
 
-  getPendingApprovals: async () =>
-    requireState().users.filter((u) => u.approvalStatus === 'PENDING_APPROVAL'),
+  getPendingApprovals: async () => {
+    const s = requireState();
+    if (s.activeUser.role !== 'ROLE_ADMIN') throw new Error('Admin access required.');
+    return s.users.filter((u) => u.approvalStatus === 'PENDING_APPROVAL');
+  },
 
   approveUser: async (userId) => {
     const s = requireState();
+    if (s.activeUser.role !== 'ROLE_ADMIN') throw new Error('Admin access required.');
     const u = s.users.find((x) => x.id === userId);
     if (!u) throw new Error('User not found.');
     u.isApproved = true;
     u.isActive = true;
     u.approvalStatus = 'APPROVED';
-    logDemoEvent(s, 'STAFF_APPROVED', 'USER', userId, `Approved demo staff user ${u.fullName}.`);
+    logDemoEvent(s, 'STAFF_APPROVED', 'USER', userId, `Approved staff user ${u.fullName}.`);
     writeState(s);
     return u;
   },

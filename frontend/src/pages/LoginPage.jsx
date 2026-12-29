@@ -15,7 +15,6 @@ import {
   CheckCircle2,
   AlertCircle,
   ShieldAlert,
-  Clock,
   Loader2
 } from 'lucide-react';
 
@@ -201,7 +200,7 @@ export const LoginPage = () => {
 
                 <div>
                   <label className="block text-xs font-semibold mb-1" style={{ color: 'var(--text-secondary)' }}>
-                    Account Role Type *
+                    Role *
                   </label>
                   <CustomSelect value={role} onChange={setRole} options={ROLE_OPTIONS} />
                 </div>
@@ -235,7 +234,7 @@ export const LoginPage = () => {
 
             <div>
               <label className="block text-xs font-semibold mb-1" style={{ color: 'var(--text-secondary)' }}>
-                Corporate Email Address *
+                Email *
               </label>
               <div className="relative">
                 <Mail size={15} className="absolute left-3.5 top-3 text-slate-500" />
@@ -286,21 +285,14 @@ export const LoginPage = () => {
             </button>
           </form>
 
-          {/* Browser-Only 15-Minute Demo Sandbox */}
+          {/* Quick Demo Role Login */}
           {!isRegister && (
             <div className="mt-6 pt-5 border-t" style={{ borderColor: 'var(--border-subtle)' }}>
-              <div className="flex items-center justify-between mb-1.5">
-                <span className="text-[11px] font-semibold uppercase tracking-wider flex items-center gap-1.5" style={{ color: 'var(--text-primary)' }}>
-                  <Clock size={12} />
-                  Quick Demo Sandbox
-                </span>
-                <span className="text-[11px] font-medium" style={{ color: 'var(--text-muted)' }}>
-                  Browser only · 15 min
+              <div className="mb-3">
+                <span className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
+                  Quick Demo
                 </span>
               </div>
-              <p className="text-[11.5px] mb-3" style={{ color: 'var(--text-muted)' }}>
-                Stored in your browser for 15 minutes (server database stays untouched). Use Sign In above for permanent server JWT accounts.
-              </p>
 
               <div className="grid grid-cols-2 gap-2">
                 {DEMO_PERSONAS.map((p) => (
@@ -310,7 +302,7 @@ export const LoginPage = () => {
                     disabled={loading}
                     onClick={() => {
                       loginDemo(p.key);
-                      toast.info(`Browser demo started as ${p.label} (auto-clears in 15 min).`);
+                      toast.info(`Signed in as ${p.label}.`);
                       navigate('/dashboard');
                     }}
                     className="p-2.5 rounded-xl border text-left transition-all duration-150 hover:-translate-y-0.5 active:scale-[0.98]"

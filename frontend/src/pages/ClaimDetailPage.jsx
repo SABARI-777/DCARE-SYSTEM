@@ -79,7 +79,7 @@ export const ClaimDetailPage = () => {
             </Link>
             <h1 className="yrp-header__title">{claim.claimNumber}</h1>
             <StatusBadge status={claim.status} />
-            <StatusBadge status={claim.riskLevel} type="risk" />
+            {canReview && <StatusBadge status={claim.riskLevel} type="risk" />}
           </div>
           <p className="yrp-header__sub pl-9">
             Policy {claim.policyNumber} &bull; Filed {formatDate(claim.createdAt)}
@@ -130,13 +130,15 @@ export const ClaimDetailPage = () => {
 
         <div className="dcare-card space-y-2.5">
           <h3 className="text-[12px] font-semibold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
-            Vehicle &amp; Score
+            {canReview ? 'Vehicle & Score' : 'Vehicle & Policy'}
           </h3>
           <div className="space-y-2 text-[13px]">
             <div className="flex justify-between"><span style={{ color: 'var(--text-muted)' }}>Vehicle Plate</span><span className="font-mono font-semibold">{claim.vehicleNumber}</span></div>
             <div className="flex justify-between"><span style={{ color: 'var(--text-muted)' }}>Policy</span><span className="font-mono">{claim.policyNumber}</span></div>
             <div className="flex justify-between"><span style={{ color: 'var(--text-muted)' }}>Documents</span><span className="tabular-nums font-medium">{documents.length}</span></div>
-            <div className="flex justify-between"><span style={{ color: 'var(--text-muted)' }}>Risk Score</span><span className="font-bold tabular-nums" style={{ color: 'var(--accent-text)' }}>{Number(claim.riskScore || 0).toFixed(1)} / 100</span></div>
+            {canReview && (
+              <div className="flex justify-between"><span style={{ color: 'var(--text-muted)' }}>Risk Score</span><span className="font-bold tabular-nums" style={{ color: 'var(--accent-text)' }}>{Number(claim.riskScore || 0).toFixed(1)} / 100</span></div>
+            )}
           </div>
         </div>
       </div>

@@ -1,12 +1,15 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import { FileText, FolderOpen, ShieldAlert, Check } from 'lucide-react';
 
 /**
- * Guided 3-step claim navigation bar so new users always know where they are:
- * 1. Claim Details -> 2. Documents & OCR -> 3. Risk & Decision
+ * Guided claim navigation bar:
+ * - Policyholders see: 1. Claim Details -> 2. Documents
+ * - Staff reviewers see: 1. Claim Details -> 2. Documents -> 3. Risk & Decision
  */
 export const ClaimStepper = ({ claimId, activeStep = 'overview', docCount = null, riskScore = null }) => {
+  const { canReview } = useAuth();
   const steps = [
     {
       key: 'overview',
@@ -22,13 +25,17 @@ export const ClaimStepper = ({ claimId, activeStep = 'overview', docCount = null
       to: `/claims/${claimId}/documents`,
       icon: FolderOpen
     },
-    {
-      key: 'risk',
-      num: '3',
-      label: riskScore !== null && Number(riskScore) > 0 ? `Risk (${Number(riskScore).toFixed(0)}/100)` : 'Risk & Decision',
-      to: `/claims/${claimId}/risk`,
-      icon: ShieldAlert
-    }
+    ...(canReview
+      ? [
+          {
+            key: 'risk',
+            num: '3',
+            label: riskScore !== null && Number(riskScore) > 0 ? `Risk (${Number(riskScore).toFixed(0)}/100)` : 'Risk & Decision',
+            to: `/claims/${claimId}/risk`,
+            icon: ShieldAlert
+          }
+        ]
+      : [])
   ];
 
   const activeIndex = steps.findIndex((s) => s.key === activeStep);

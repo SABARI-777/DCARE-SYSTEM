@@ -106,10 +106,12 @@ export const ClaimDocumentsPage = () => {
           <p className="yrp-header__sub pl-9">Upload claim forms, police reports, or repair invoices (PDF, PNG, JPG).</p>
         </div>
 
-        <Link to={`/claims/${id}/risk`} className="dcare-btn-primary">
-          <span>Risk &amp; Decision</span>
-          <ArrowRight size={14} />
-        </Link>
+        {canReview && (
+          <Link to={`/claims/${id}/risk`} className="dcare-btn-primary">
+            <span>Risk &amp; Decision</span>
+            <ArrowRight size={14} />
+          </Link>
+        )}
       </header>
 
       <ClaimStepper claimId={id} activeStep="documents" docCount={documents.length} riskScore={claim?.riskScore} />

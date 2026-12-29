@@ -29,7 +29,7 @@ const RISK_OPTIONS = [
 
 export const ClaimsListPage = () => {
   const navigate = useNavigate();
-  const { isCustomer } = useAuth();
+  const { isCustomer, isAdmin, canReview } = useAuth();
   const [claims, setClaims] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
@@ -133,10 +133,12 @@ export const ClaimsListPage = () => {
             <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
           </button>
 
-          <Link to="/claims/new" className="dcare-btn-primary h-9">
-            <Plus size={15} />
-            <span>New Claim</span>
-          </Link>
+          {(isCustomer || isAdmin) && (
+            <Link to="/claims/new" className="dcare-btn-primary h-9">
+              <Plus size={15} />
+              <span>New Claim</span>
+            </Link>
+          )}
         </div>
       </header>
 
@@ -149,12 +151,21 @@ export const ClaimsListPage = () => {
           <span className="yrp-kpi__label">Total Value</span>
           <strong className="yrp-kpi__value">{formatCurrency(totalAmount)}</strong>
         </div>
-        <div className="yrp-kpi">
-          <span className="yrp-kpi__label">High Risk</span>
-          <strong className="yrp-kpi__value" style={{ color: highRiskCount > 0 ? 'var(--danger-text)' : undefined }}>
-            {highRiskCount}
-          </strong>
-        </div>
+        {canReview ? (
+          <div className="yrp-kpi">
+            <span className="yrp-kpi__label">High Risk</span>
+            <strong className="yrp-kpi__value" style={{ color: highRiskCount > 0 ? 'var(--danger-text)' : undefined }}>
+              {highRiskCount}
+            </strong>
+          </div>
+        ) : (
+          <div className="yrp-kpi">
+            <span className="yrp-kpi__label">In Review</span>
+            <strong className="yrp-kpi__value" style={{ color: 'var(--warning-text)' }}>
+              {filteredClaims.filter((c) => !['APPROVED', 'REJECTED', 'CLOSED'].includes(c.status)).length}
+            </strong>
+          </div>
+        )}
         <div className="yrp-kpi">
           <span className="yrp-kpi__label">Approved</span>
           <strong className="yrp-kpi__value" style={{ color: 'var(--success-text)' }}>
@@ -165,7 +176,7 @@ export const ClaimsListPage = () => {
 
       {/* Compact Single-Bar Filter Strip (Custom Calendar DatePickers + CustomSelect) */}
       <section className="dcare-card p-3.5">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto] gap-3 items-end">
+        <div className={`grid grid-cols-1 sm:grid-cols-2 ${canReview ? 'lg:grid-cols-[1fr_1fr_1fr_auto]' : 'lg:grid-cols-[1fr_1fr_auto]'} gap-3 items-end`}>
           <div>
             <label htmlFor="claims-from" className="block text-[11.5px] font-medium mb-1" style={{ color: 'var(--text-muted)' }}>
               From Date
@@ -178,12 +189,14 @@ export const ClaimsListPage = () => {
             </label>
             <DateInput id="claims-to" size="sm" value={toDate} onChange={setToDate} showClear />
           </div>
-          <div>
-            <label htmlFor="claims-risk" className="block text-[11.5px] font-medium mb-1" style={{ color: 'var(--text-muted)' }}>
-              Risk Level
-            </label>
-            <CustomSelect id="claims-risk" size="sm" value={riskFilter} onChange={setRiskFilter} options={RISK_OPTIONS} />
-          </div>
+          {canReview && (
+            <div>
+              <label htmlFor="claims-risk" className="block text-[11.5px] font-medium mb-1" style={{ color: 'var(--text-muted)' }}>
+                Risk Level
+              </label>
+              <CustomSelect id="claims-risk" size="sm" value={riskFilter} onChange={setRiskFilter} options={RISK_OPTIONS} />
+            </div>
+          )}
           <div className="flex items-end">
             {hasFilters && (
               <button type="button" onClick={clearFilters} className="dcare-btn-secondary h-9 px-3 text-[12.5px]">
@@ -259,11 +272,13 @@ export const ClaimsListPage = () => {
                     </button>
                   </th>
                   <th>Status</th>
-                  <th>
-                    <button type="button" onClick={() => toggleSort('riskScore')} className="inline-flex items-center gap-1 hover:opacity-80">
-                      Risk <ArrowUpDown size={11} />
-                    </button>
-                  </th>
+                  {canReview && (
+                    <th>
+                      <button type="button" onClick={() => toggleSort('riskScore')} className="inline-flex items-center gap-1 hover:opacity-80">
+                        Risk <ArrowUpDown size={11} />
+                      </button>
+                    </th>
+                  )}
                 </tr>
               </thead>
               <tbody>
@@ -289,16 +304,18 @@ export const ClaimsListPage = () => {
                       {formatCurrency(c.claimedAmount)}
                     </td>
                     <td><StatusBadge status={c.status} /></td>
-                    <td>
-                      <div className="flex items-center gap-2">
-                        <StatusBadge status={c.riskLevel} type="risk" />
-                        {Number(c.riskScore) > 0 && (
-                          <span className="text-[12px] font-semibold tabular-nums" style={{ color: 'var(--text-muted)' }}>
-                            {Number(c.riskScore).toFixed(1)}
-                          </span>
-                        )}
-                      </div>
-                    </td>
+                    {canReview && (
+                      <td>
+                        <div className="flex items-center gap-2">
+                          <StatusBadge status={c.riskLevel} type="risk" />
+                          {Number(c.riskScore) > 0 && (
+                            <span className="text-[12px] font-semibold tabular-nums" style={{ color: 'var(--text-muted)' }}>
+                              {Number(c.riskScore).toFixed(1)}
+                            </span>
+                          )}
+                        </div>
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>

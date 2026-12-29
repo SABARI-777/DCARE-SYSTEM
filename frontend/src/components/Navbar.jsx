@@ -23,9 +23,8 @@ export const Navbar = ({ onToggleMenu }) => {
   }[user?.role] || 'User';
 
   const handleLogout = async () => {
-    const wasDemo = isDemo;
     await logout();
-    toast.info(wasDemo ? 'Demo session cleared from browser.' : 'Signed out and JWT revoked.');
+    toast.info('Signed out.');
   };
 
   const expiringSoon = isDemo && demoRemainingSec <= 120;
@@ -84,7 +83,7 @@ export const Navbar = ({ onToggleMenu }) => {
               {user?.fullName}
             </div>
             <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
-              {isDemo ? `${roleLabel} · Browser Demo` : `${roleLabel} · Server JWT`}
+              {roleLabel}
             </div>
           </div>
 
