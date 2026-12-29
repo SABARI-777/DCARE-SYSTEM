@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 
 export const Sidebar = ({ mobileOpen = false, onClose }) => {
-  const { user, isCustomer, canReview, isAdmin } = useAuth();
+  const { user, isCustomer, canReview, isAdmin, isDemo } = useAuth();
   const [backendOnline, setBackendOnline] = useState(true);
 
   useEffect(() => {
@@ -115,12 +115,12 @@ export const Sidebar = ({ mobileOpen = false, onClose }) => {
           <div className="text-xs font-bold" style={{ color: 'var(--text-primary)' }}>
             {user?.role?.replace('ROLE_', '').replace('_', ' ')}
           </div>
-          <div className={`text-[10px] font-mono pt-1 flex items-center gap-1.5 ${backendOnline ? 'text-emerald-500' : 'text-amber-500'}`}>
+          <div className={`text-[10px] font-mono pt-1 flex items-center gap-1.5 ${isDemo ? 'text-amber-500' : backendOnline ? 'text-emerald-500' : 'text-amber-500'}`}>
             <span className="relative flex h-2 w-2">
-              <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${backendOnline ? 'bg-emerald-400' : 'bg-amber-400'}`} />
-              <span className={`relative inline-flex rounded-full h-2 w-2 ${backendOnline ? 'bg-emerald-500' : 'bg-amber-500'}`} />
+              <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${isDemo ? 'bg-amber-400' : backendOnline ? 'bg-emerald-400' : 'bg-amber-400'}`} />
+              <span className={`relative inline-flex rounded-full h-2 w-2 ${isDemo ? 'bg-amber-500' : backendOnline ? 'bg-emerald-500' : 'bg-amber-500'}`} />
             </span>
-            {backendOnline ? 'Services Online' : 'Reconnecting…'}
+            {isDemo ? 'Browser Demo (15m)' : backendOnline ? 'Server JWT Active' : 'Reconnecting…'}
           </div>
         </div>
       </div>

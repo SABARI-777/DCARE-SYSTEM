@@ -3,10 +3,16 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { ThemeSwitcher } from './ThemeSwitcher';
-import { Shield, LogOut, Menu } from 'lucide-react';
+import { Shield, LogOut, Menu, Clock } from 'lucide-react';
+
+const formatTimer = (sec) => {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+};
 
 export const Navbar = ({ onToggleMenu }) => {
-  const { user, logout } = useAuth();
+  const { user, logout, isDemo, demoRemainingSec } = useAuth();
   const toast = useToast();
 
   const roleLabel = {
@@ -17,9 +23,12 @@ export const Navbar = ({ onToggleMenu }) => {
   }[user?.role] || 'User';
 
   const handleLogout = async () => {
+    const wasDemo = isDemo;
     await logout();
-    toast.info('Signed out.');
+    toast.info(wasDemo ? 'Demo session cleared from browser.' : 'Signed out and JWT revoked.');
   };
+
+  const expiringSoon = isDemo && demoRemainingSec <= 120;
 
   return (
     <header className="dcare-navbar h-14 px-4 sm:px-6 flex items-center justify-between sticky top-0 z-30">
@@ -36,7 +45,7 @@ export const Navbar = ({ onToggleMenu }) => {
 
         <Link to="/dashboard" className="flex items-center gap-2.5 min-w-0">
           <div className="w-8 h-8 rounded-lg dcare-brand-badge flex items-center justify-center shrink-0">
-            <Shield size={16} className="text-white preserve-white" />
+            <Shield size={16} />
           </div>
           <div className="leading-tight truncate">
             <div className="font-heading font-bold text-[15px]" style={{ color: 'var(--text-primary)' }}>
@@ -50,6 +59,21 @@ export const Navbar = ({ onToggleMenu }) => {
       </div>
 
       <div className="flex items-center gap-2.5">
+        {isDemo && (
+          <div
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11.5px] font-semibold tabular-nums border"
+            style={{
+              backgroundColor: expiringSoon ? 'var(--danger-soft)' : 'var(--warning-soft)',
+              color: expiringSoon ? 'var(--danger-text)' : 'var(--warning-text)',
+              borderColor: 'var(--border-card)'
+            }}
+            title="Browser-only demo sandbox. Auto-clears in 15 minutes without touching the server database."
+          >
+            <Clock size={12} />
+            <span>Demo · {formatTimer(demoRemainingSec)}</span>
+          </div>
+        )}
+
         <ThemeSwitcher />
 
         <div className="h-5 w-px hidden sm:block" style={{ backgroundColor: 'var(--border-card)' }} />
@@ -60,7 +84,7 @@ export const Navbar = ({ onToggleMenu }) => {
               {user?.fullName}
             </div>
             <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
-              {roleLabel}
+              {isDemo ? `${roleLabel} · Browser Demo` : `${roleLabel} · Server JWT`}
             </div>
           </div>
 
@@ -78,7 +102,7 @@ export const Navbar = ({ onToggleMenu }) => {
           <button
             type="button"
             onClick={handleLogout}
-            title="Sign out"
+            title={isDemo ? 'End demo & clear browser data' : 'Sign out'}
             className="p-2 rounded-lg transition hover:bg-rose-500/10"
             style={{ color: 'var(--text-muted)' }}
           >

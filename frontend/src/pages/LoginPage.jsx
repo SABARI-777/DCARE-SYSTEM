@@ -4,12 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { ThemeSwitcher } from '../components/ThemeSwitcher';
 import { CustomSelect } from '../components/CustomSelect';
-
-const ROLE_OPTIONS = [
-  { value: 'ROLE_CUSTOMER', label: 'Policyholder (Customer)', dot: '#16A34A' },
-  { value: 'ROLE_CLAIM_OFFICER', label: 'Claim Review Officer (Staff)', dot: '#2563EB' },
-  { value: 'ROLE_FRAUD_INVESTIGATOR', label: 'Fraud Risk Investigator (SIU)', dot: '#EA580C' }
-];
+import { DEMO_PERSONAS } from '../utils/demoStore';
 import {
   Shield,
   Lock,
@@ -20,20 +15,19 @@ import {
   CheckCircle2,
   AlertCircle,
   ShieldAlert,
-  Sparkles,
+  Clock,
   Loader2
 } from 'lucide-react';
 
-const DEMO_PERSONAS = [
-  { label: 'Claim Officer', role: 'Desk Review & STP', email: 'officer@dcare.local', pass: 'Officer@123', accent: '#3b82f6' },
-  { label: 'Fraud Investigator', role: 'SIU & SHAP Deep Dive', email: 'investigator@dcare.local', pass: 'Investigator@123', accent: '#f97316' },
-  { label: 'Policyholder', role: 'Submit Claims & PDFs', email: 'customer@dcare.local', pass: 'Customer@123', accent: '#10b981' },
-  { label: 'System Admin', role: 'Clearances & Audit', email: 'admin@dcare.local', pass: 'Admin@123', accent: '#8b5cf6' }
+const ROLE_OPTIONS = [
+  { value: 'ROLE_CUSTOMER', label: 'Policyholder (Customer)', dot: '#16A34A' },
+  { value: 'ROLE_CLAIM_OFFICER', label: 'Claim Review Officer (Staff)', dot: '#2563EB' },
+  { value: 'ROLE_FRAUD_INVESTIGATOR', label: 'Fraud Risk Investigator (SIU)', dot: '#EA580C' }
 ];
 
 export const LoginPage = () => {
   const navigate = useNavigate();
-  const { login, register } = useAuth();
+  const { login, register, loginDemo } = useAuth();
   const toast = useToast();
 
   const [isRegister, setIsRegister] = useState(false);
@@ -292,44 +286,47 @@ export const LoginPage = () => {
             </button>
           </form>
 
-          {/* 1-Click Demo Personas */}
+          {/* Browser-Only 15-Minute Demo Sandbox */}
           {!isRegister && (
             <div className="mt-6 pt-5 border-t" style={{ borderColor: 'var(--border-subtle)' }}>
-              <div className="flex items-center justify-between mb-3">
-                <span className="text-[11px] font-semibold uppercase tracking-wider flex items-center gap-1.5" style={{ color: 'var(--text-muted)' }}>
-                  <Sparkles size={12} style={{ color: 'var(--accent-text)' }} />
-                  Quick Demo Sign-In
+              <div className="flex items-center justify-between mb-1.5">
+                <span className="text-[11px] font-semibold uppercase tracking-wider flex items-center gap-1.5" style={{ color: 'var(--text-primary)' }}>
+                  <Clock size={12} />
+                  Quick Demo Sandbox
                 </span>
-                <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                  4 Roles
+                <span className="text-[11px] font-medium" style={{ color: 'var(--text-muted)' }}>
+                  Browser only · 15 min
                 </span>
               </div>
+              <p className="text-[11.5px] mb-3" style={{ color: 'var(--text-muted)' }}>
+                Stored in your browser for 15 minutes (server database stays untouched). Use Sign In above for permanent server JWT accounts.
+              </p>
 
               <div className="grid grid-cols-2 gap-2">
                 {DEMO_PERSONAS.map((p) => (
                   <button
-                    key={p.email}
+                    key={p.key}
                     type="button"
                     disabled={loading}
                     onClick={() => {
-                      setEmail(p.email);
-                      setPassword(p.pass);
-                      performLogin(p.email, p.pass);
+                      loginDemo(p.key);
+                      toast.info(`Browser demo started as ${p.label} (auto-clears in 15 min).`);
+                      navigate('/dashboard');
                     }}
-                    className="p-2.5 rounded-xl border text-left transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98]"
+                    className="p-2.5 rounded-xl border text-left transition-all duration-150 hover:-translate-y-0.5 active:scale-[0.98]"
                     style={{
                       backgroundColor: 'var(--bg-elevated)',
-                      borderColor: 'var(--border-subtle)'
+                      borderColor: 'var(--border-card)'
                     }}
                   >
                     <div className="flex items-center gap-1.5">
                       <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: p.accent }} />
-                      <span className="text-xs font-bold truncate" style={{ color: 'var(--text-primary)' }}>
+                      <span className="text-xs font-semibold truncate" style={{ color: 'var(--text-primary)' }}>
                         {p.label}
                       </span>
                     </div>
-                    <div className="text-[10px] mt-0.5 truncate" style={{ color: 'var(--text-muted)' }}>
-                      {p.role}
+                    <div className="text-[11px] mt-0.5 truncate" style={{ color: 'var(--text-muted)' }}>
+                      {p.subtitle}
                     </div>
                   </button>
                 ))}
